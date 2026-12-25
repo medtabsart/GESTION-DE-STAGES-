@@ -17,7 +17,6 @@ return new class extends Migration
             $table->boolean('actif')->default(true);
             $table->timestamps();
             
-            $table->unique(['stagiaire_id', 'actif'], 'unique_active_assignment');
             $table->index(['encadrant_id', 'actif']);
             $table->index(['stagiaire_id', 'actif']);
         });

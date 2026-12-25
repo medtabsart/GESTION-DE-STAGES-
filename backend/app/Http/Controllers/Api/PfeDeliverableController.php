@@ -11,6 +11,8 @@ class PfeDeliverableController extends Controller
 {
     public function index(Request $request, $projectId)
     {
+        $this->authorize('view', \App\Models\PfeProject::findOrFail($projectId));
+
         $deliverables = PfeDeliverable::where('projet_id', $projectId)
             ->with(['phase', 'reviews.encadrant'])
             ->latest('date_depot')
@@ -35,6 +37,10 @@ class PfeDeliverableController extends Controller
         if (!$request->hasFile('fichier') && !$request->url) {
             return response()->json(['message' => 'Fichier ou URL requis.'], 422);
         }
+
+        $project = \App\Models\PfeProject::findOrFail($request->projet_id);
+        abort_unless($project->stagiaire_id === $request->user()->id, 403, 'Ce projet ne vous appartient pas.');
+        abort_if($request->phase_id && !$project->phases()->whereKey($request->phase_id)->exists(), 422, 'Étape invalide.');
 
         $path = null;
         if ($request->hasFile('fichier')) {
@@ -78,6 +84,15 @@ class PfeDeliverableController extends Controller
         $deliverable->update($request->only(['titre', 'categorie', 'url']));
 
         return response()->json($deliverable);
+    }
+
+    public function download($id)
+    {
+        $deliverable = PfeDeliverable::findOrFail($id);
+        $this->authorize('view', $deliverable);
+        abort_unless($deliverable->fichier && Storage::disk('private')->exists($deliverable->fichier), 404, 'Fichier non trouvé.');
+
+        return Storage::disk('private')->download($deliverable->fichier);
     }
 
     public function destroy($id)

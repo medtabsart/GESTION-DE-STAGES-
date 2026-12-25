@@ -22,7 +22,7 @@ class StagePolicy
         }
 
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $stage->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $stage->stagiaire_id)->exists();
         }
 
         if ($user->estStagiaire()) {
@@ -54,7 +54,7 @@ class StagePolicy
         }
 
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $stage->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $stage->stagiaire_id)->exists();
         }
 
         return false;

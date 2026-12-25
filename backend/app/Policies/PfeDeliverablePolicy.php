@@ -17,7 +17,7 @@ class PfeDeliverablePolicy
         }
 
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $deliverable->projet->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $deliverable->projet->stagiaire_id)->exists();
         }
 
         if ($user->estStagiaire()) {
@@ -45,7 +45,7 @@ class PfeDeliverablePolicy
     public function review(User $user, PfeDeliverable $deliverable): bool
     {
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $deliverable->projet->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $deliverable->projet->stagiaire_id)->exists();
         }
 
         return false;

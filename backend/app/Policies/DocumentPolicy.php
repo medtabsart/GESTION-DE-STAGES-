@@ -22,7 +22,7 @@ class DocumentPolicy
         }
 
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $document->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $document->stagiaire_id)->exists();
         }
 
         if ($user->estStagiaire()) {
@@ -54,7 +54,7 @@ class DocumentPolicy
         }
 
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $document->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $document->stagiaire_id)->exists();
         }
 
         if ($user->estStagiaire()) {

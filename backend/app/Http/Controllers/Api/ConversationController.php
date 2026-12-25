@@ -18,7 +18,7 @@ class ConversationController extends Controller
             ->get();
 
         $conversations->transform(function ($conversation) use ($user) {
-            $conversation->non_lus_count = $conversation->getNonLusCountAttribute($user->id);
+            $conversation->non_lus_count = $conversation->nonLusPour($user->id);
             return $conversation;
         });
 
@@ -40,7 +40,7 @@ class ConversationController extends Controller
             return response()->json(['message' => 'Seuls les encadrants peuvent créer des conversations.'], 403);
         }
 
-        if (!$user->stagiairesActifs()->where('id', $stagiaire->id)->exists()) {
+        if (!$user->stagiairesActifs()->where('users.id', $stagiaire->id)->exists()) {
             return response()->json(['message' => 'Ce stagiaire ne vous est pas affecté.'], 403);
         }
 

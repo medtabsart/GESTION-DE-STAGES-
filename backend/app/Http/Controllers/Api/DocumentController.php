@@ -18,21 +18,21 @@ class DocumentController extends Controller
         if ($user->estAdmin()) {
             // Admin voit tout
         } elseif ($user->estEncadrant()) {
-            $stagiaireIds = $user->stagiairesActifs()->pluck('id');
+            $stagiaireIds = $user->stagiairesActifs()->pluck('users.id');
             $query->whereIn('stagiaire_id', $stagiaireIds);
         } elseif ($user->estStagiaire()) {
             $query->where('stagiaire_id', $user->id);
         }
 
-        if ($request->has('type')) {
+        if ($request->filled('type')) {
             $query->where('type', $request->type);
         }
 
-        if ($request->has('stage_id')) {
+        if ($request->filled('stage_id')) {
             $query->where('stage_id', $request->stage_id);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json($query->paginate(min($request->integer('per_page', 15), 200)));
     }
 
     public function store(Request $request)

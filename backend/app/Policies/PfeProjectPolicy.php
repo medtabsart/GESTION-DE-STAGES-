@@ -17,7 +17,7 @@ class PfeProjectPolicy
         }
 
         if ($user->estEncadrant()) {
-            return $user->stagiairesActifs()->where('id', $project->stagiaire_id)->exists();
+            return $user->stagiairesActifs()->where('users.id', $project->stagiaire_id)->exists();
         }
 
         if ($user->estStagiaire()) {
@@ -29,7 +29,7 @@ class PfeProjectPolicy
 
     public function create(User $user): bool
     {
-        return $user->estAdmin();
+        return $user->estAdmin() || $user->estStagiaire();
     }
 
     public function update(User $user, PfeProject $project): bool

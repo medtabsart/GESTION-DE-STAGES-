@@ -36,11 +36,11 @@ class DashboardController extends Controller
                     ->get(),
             ];
         } elseif ($user->estEncadrant()) {
-            $stagiaireIds = $user->stagiairesActifs()->pluck('id');
+            $stagiaireIds = $user->stagiairesActifs()->pluck('users.id');
             
             $data = [
                 'nombre_stagiaires' => $stagiaireIds->count(),
-                'messages_non_lus' => $user->messagesLus()->whereNull('lu_le')->count(),
+                'messages_non_lus' => $user->conversations()->get()->sum(fn ($c) => $c->nonLusPour($user->id)),
                 'derniers_documents' => Document::whereIn('stagiaire_id', $stagiaireIds)
                     ->with('stagiaire')
                     ->latest('created_at')
@@ -58,7 +58,7 @@ class DashboardController extends Controller
             $data = [
                 'stage' => $stage ? $stage->load('encadrant') : null,
                 'encadrant' => $encadrant,
-                'messages_non_lus' => $user->notifications()->nonLue()->count(),
+                'messages_non_lus' => $user->conversations()->get()->sum(fn ($c) => $c->nonLusPour($user->id)),
                 'documents_deposes' => $user->documentsDeposes()->count(),
             ];
         }
@@ -91,7 +91,7 @@ class DashboardController extends Controller
                 ],
             ];
         } elseif ($user->estEncadrant()) {
-            $stagiaireIds = $user->stagiairesActifs()->pluck('id');
+            $stagiaireIds = $user->stagiairesActifs()->pluck('users.id');
             
             $data = [
                 'stages_par_statut' => [

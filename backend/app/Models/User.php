@@ -12,6 +12,8 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
+    protected $appends = ['nom_complet'];
+
     protected $fillable = [
         'nom',
         'prenom',

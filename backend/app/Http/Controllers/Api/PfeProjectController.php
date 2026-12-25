@@ -16,13 +16,13 @@ class PfeProjectController extends Controller
         if ($user->estAdmin()) {
             // Admin voit tout
         } elseif ($user->estEncadrant()) {
-            $stagiaireIds = $user->stagiairesActifs()->pluck('id');
+            $stagiaireIds = $user->stagiairesActifs()->pluck('users.id');
             $query->whereIn('stagiaire_id', $stagiaireIds);
         } elseif ($user->estStagiaire()) {
             $query->where('stagiaire_id', $user->id);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json($query->paginate(min($request->integer('per_page', 15), 200)));
     }
 
     public function show(Request $request, $id)
@@ -35,6 +35,12 @@ class PfeProjectController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', PfeProject::class);
+
+        if ($request->user()->estStagiaire()) {
+            $request->merge(['stagiaire_id' => $request->user()->id]);
+        }
+
+        abort_if(PfeProject::where('stagiaire_id', $request->stagiaire_id)->exists(), 422, 'Ce stagiaire a déjà un projet PFE.');
 
         $request->validate([
             'titre' => 'required|string|max:255',
@@ -88,7 +94,7 @@ class PfeProjectController extends Controller
             'lien_repo' => 'nullable|url|max:500',
         ]);
 
-        $project->update($request->all());
+        $project->update($request->except(['stagiaire_id', 'statut']));
 
         return response()->json($project);
     }

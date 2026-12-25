@@ -12,23 +12,27 @@ class StageController extends Controller
     {
         $query = Stage::with(['stagiaire', 'encadrant']);
 
-        if ($request->has('statut')) {
+        if ($request->user()->estEncadrant()) {
+            $query->whereIn('stagiaire_id', $request->user()->stagiairesActifs()->pluck('users.id'));
+        }
+
+        if ($request->filled('statut')) {
             $query->where('statut', $request->statut);
         }
 
-        if ($request->has('encadrant_id')) {
+        if ($request->filled('encadrant_id')) {
             $query->where('encadrant_id', $request->encadrant_id);
         }
 
-        if ($request->has('periode_debut')) {
+        if ($request->filled('periode_debut')) {
             $query->where('date_debut', '>=', $request->periode_debut);
         }
 
-        if ($request->has('periode_fin')) {
+        if ($request->filled('periode_fin')) {
             $query->where('date_fin', '<=', $request->periode_fin);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json($query->paginate(min($request->integer('per_page', 15), 200)));
     }
 
     public function store(Request $request)
@@ -40,8 +44,8 @@ class StageController extends Controller
             'date_debut' => 'required|date',
             'date_fin' => 'required|date|after:date_debut',
             'statut' => 'required|in:a_venir,en_cours,termine,annule',
-            'stagiaire_id' => 'required|exists:users,id',
-            'encadrant_id' => 'required|exists:users,id',
+            'stagiaire_id' => 'required|exists:users,id,role,stagiaire',
+            'encadrant_id' => 'required|exists:users,id,role,encadrant',
         ]);
 
         $stage = Stage::create($request->all());
@@ -66,8 +70,8 @@ class StageController extends Controller
             'date_debut' => 'sometimes|required|date',
             'date_fin' => 'sometimes|required|date|after:date_debut',
             'statut' => 'sometimes|required|in:a_venir,en_cours,termine,annule',
-            'stagiaire_id' => 'sometimes|required|exists:users,id',
-            'encadrant_id' => 'sometimes|required|exists:users,id',
+            'stagiaire_id' => 'sometimes|required|exists:users,id,role,stagiaire',
+            'encadrant_id' => 'sometimes|required|exists:users,id,role,encadrant',
         ]);
 
         $stage->update($request->all());

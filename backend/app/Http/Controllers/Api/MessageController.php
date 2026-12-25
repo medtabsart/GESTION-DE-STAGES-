@@ -38,7 +38,7 @@ class MessageController extends Controller
 
         $conversation->update(['dernier_message_at' => now()]);
 
-        broadcast(new \App\Events\MessageSent($message))->toOthers();
+        rescue(fn () => event(new \App\Events\MessageSent($message)));
 
         return response()->json($message->load('expediteur'), 201);
     }

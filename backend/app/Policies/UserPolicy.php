@@ -22,7 +22,7 @@ class UserPolicy
 
         if ($user->estEncadrant()) {
             return $model->estStagiaire() && 
-                   $user->stagiairesActifs()->where('id', $model->id)->exists();
+                   $user->stagiairesActifs()->where('users.id', $model->id)->exists();
         }
 
         if ($user->estStagiaire()) {

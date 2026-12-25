@@ -13,6 +13,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(
+            fn ($user, string $token) => config('auth.frontend_url').'/reset-password?token='.$token.'&email='.urlencode($user->email)
+        );
     }
 }
