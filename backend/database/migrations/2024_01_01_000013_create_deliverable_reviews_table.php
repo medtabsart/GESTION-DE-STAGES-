@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('livrable_id')->constrained('pfe_deliverables')->onDelete('cascade');
             $table->foreignId('encadrant_id')->constrained('users')->onDelete('cascade');
             $table->text('commentaire')->nullable();
-            $table->enum('decision', ['val ide', 'demande_correction'])->default('demande_correction');
+            $table->enum('decision', ['valide', 'demande_correction'])->default('demande_correction');
             $table->timestamp('date_review')->useCurrent();
             $table->timestamps();
             

@@ -29,18 +29,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::apiResource('users', UserController::class);
-        Route::patch('/users/{id}/status', [UserController::class, 'updateStatus']);
-        Route::apiResource('stages', StageController::class);
-        Route::patch('/stages/{id}/status', [StageController::class, 'updateStatus']);
+        Route::patch('/users/{user}/status', [UserController::class, 'updateStatus']);
+        Route::apiResource('stages', StageController::class)->except('index');
+        Route::patch('/stages/{stage}/status', [StageController::class, 'updateStatus']);
         Route::apiResource('assignments', AssignmentController::class);
-        Route::get('/statistics', [DashboardController::class, 'statistics']);
     });
 
     Route::middleware('role:encadrant')->group(function () {
         Route::get('/my-interns', [AssignmentController::class, 'myInterns']);
         Route::get('/my-interns/{id}', [AssignmentController::class, 'showIntern']);
         Route::post('/announcements', [ConversationController::class, 'createAnnouncement']);
-        Route::get('/statistics', [DashboardController::class, 'statistics']);
     });
 
     Route::middleware('role:stagiaire')->group(function () {
@@ -50,23 +48,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:encadrant,stagiaire')->group(function () {
         Route::get('/conversations', [ConversationController::class, 'index']);
         Route::post('/conversations', [ConversationController::class, 'store']);
-        Route::get('/conversations/{id}', [ConversationController::class, 'show']);
-        Route::get('/conversations/{id}/messages', [MessageController::class, 'index']);
-        Route::post('/conversations/{id}/messages', [MessageController::class, 'store']);
-        Route::post('/messages/{id}/read', [MessageController::class, 'markAsRead']);
+        Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
+        Route::get('/conversations/{conversation}/messages', [MessageController::class, 'index']);
+        Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
+        Route::post('/messages/{message}/read', [MessageController::class, 'markAsRead']);
     });
 
     Route::get('/documents', [DocumentController::class, 'index']);
     Route::post('/documents', [DocumentController::class, 'store']);
-    Route::get('/documents/{id}', [DocumentController::class, 'show']);
-    Route::get('/documents/{id}/download', [DocumentController::class, 'download']);
-    Route::delete('/documents/{id}', [DocumentController::class, 'destroy']);
+    Route::get('/documents/{document}', [DocumentController::class, 'show']);
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download']);
+    Route::delete('/documents/{document}', [DocumentController::class, 'destroy']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
+    Route::get('/stages', [StageController::class, 'index'])->middleware('role:admin,encadrant');
     Route::get('/dashboard', [DashboardController::class, 'dashboard']);
+    Route::get('/statistics', [DashboardController::class, 'statistics'])->middleware('role:admin,encadrant');
 
     Route::get('/pfe-projects', [PfeProjectController::class, 'index']);
     Route::get('/pfe-projects/{id}', [PfeProjectController::class, 'show']);

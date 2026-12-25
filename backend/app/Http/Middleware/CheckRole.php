@@ -8,15 +8,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (!$request->user()) {
             return response()->json(['message' => 'Accès non autorisé'], 403);
         }
 
-        $allowedRoles = explode(',', $role);
-
-        if (!in_array($request->user()->role, $allowedRoles)) {
+        if (!in_array($request->user()->role, $roles)) {
             return response()->json(['message' => 'Accès non autorisé'], 403);
         }
 

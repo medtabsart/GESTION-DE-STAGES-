@@ -10,6 +10,8 @@ class PfePhaseController extends Controller
 {
     public function index(Request $request, $projectId)
     {
+        $this->authorize('view', \App\Models\PfeProject::findOrFail($projectId));
+
         $phases = PfePhase::where('projet_id', $projectId)
             ->orderBy('ordre')
             ->get();

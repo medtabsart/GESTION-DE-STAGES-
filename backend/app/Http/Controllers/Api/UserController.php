@@ -13,15 +13,15 @@ class UserController extends Controller
     {
         $query = User::query();
 
-        if ($request->has('role')) {
+        if ($request->filled('role')) {
             $query->where('role', $request->role);
         }
 
-        if ($request->has('statut')) {
+        if ($request->filled('statut')) {
             $query->where('actif', $request->statut === 'actif');
         }
 
-        if ($request->has('search')) {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nom', 'like', "%{$search}%")
@@ -30,7 +30,7 @@ class UserController extends Controller
             });
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json($query->paginate(min($request->integer('per_page', 15), 200)));
     }
 
     public function store(Request $request)

@@ -10,6 +10,11 @@ return [
             'root' => storage_path('app/private'),
             'serve' => false,
         ],
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'serve' => false,
+        ],
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

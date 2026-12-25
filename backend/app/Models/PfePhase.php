@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PfePhase extends Model
 {
     use HasFactory;
+
+    protected $appends = ['est_en_retard'];
 
     protected $fillable = [
         'projet_id',
@@ -54,6 +58,11 @@ class PfePhase extends Model
     {
         return $query->where('statut', '!=', 'terminee')
             ->where('date_limite', '<', now());
+    }
+
+    public function getEstEnRetardAttribute(): bool
+    {
+        return (bool) $this->estEnRetard();
     }
 
     public function estEnRetard(): bool

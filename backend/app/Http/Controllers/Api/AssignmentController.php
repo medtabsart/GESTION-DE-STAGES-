@@ -13,26 +13,26 @@ class AssignmentController extends Controller
     {
         $query = EncadrantStagiaire::with(['encadrant', 'stagiaire']);
 
-        if ($request->has('encadrant_id')) {
+        if ($request->filled('encadrant_id')) {
             $query->where('encadrant_id', $request->encadrant_id);
         }
 
-        if ($request->has('stagiaire_id')) {
+        if ($request->filled('stagiaire_id')) {
             $query->where('stagiaire_id', $request->stagiaire_id);
         }
 
-        if ($request->has('actif')) {
+        if ($request->filled('actif')) {
             $query->where('actif', $request->actif);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json($query->paginate(min($request->integer('per_page', 15), 200)));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'encadrant_id' => 'required|exists:users,id',
-            'stagiaire_id' => 'required|exists:users,id',
+            'encadrant_id' => 'required|exists:users,id,role,encadrant',
+            'stagiaire_id' => 'required|exists:users,id,role,stagiaire',
             'date_debut' => 'required|date',
             'date_fin' => 'nullable|date|after_or_equal:date_debut',
         ]);

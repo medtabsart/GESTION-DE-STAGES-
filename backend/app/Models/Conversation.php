@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Conversation extends Model
@@ -41,6 +43,11 @@ class Conversation extends Model
         return $this->hasMany(Message::class)->orderBy('envoye_le');
     }
 
+    public function lastMessage()
+    {
+        return $this->hasOne(Message::class)->latestOfMany();
+    }
+
     public function scopePrivee($query)
     {
         return $query->where('type', 'privee');
@@ -59,7 +66,7 @@ class Conversation extends Model
         });
     }
 
-    public function getNonLusCountAttribute($userId)
+    public function nonLusPour($userId): int
     {
         return $this->messages()
             ->where('expediteur_id', '!=', $userId)

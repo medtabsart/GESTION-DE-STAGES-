@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PfeProject extends Model
 {
     use HasFactory;
+
+    protected $appends = ['avancement', 'statut_global'];
 
     protected $fillable = [
         'titre',
