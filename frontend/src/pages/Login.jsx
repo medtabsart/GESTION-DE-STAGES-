@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
 const Login = () => {
@@ -75,6 +75,10 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+          </div>
+
+          <div className="text-right text-sm">
+            <Link to="/forgot-password" className="text-primary-600 hover:underline">Mot de passe oublié ?</Link>
           </div>
 
           <div>

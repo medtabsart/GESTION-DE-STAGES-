@@ -86,6 +86,15 @@ class PfeDeliverableController extends Controller
         return response()->json($deliverable);
     }
 
+    public function download($id)
+    {
+        $deliverable = PfeDeliverable::findOrFail($id);
+        $this->authorize('view', $deliverable);
+        abort_unless($deliverable->fichier && Storage::disk('private')->exists($deliverable->fichier), 404, 'Fichier non trouvé.');
+
+        return Storage::disk('private')->download($deliverable->fichier);
+    }
+
     public function destroy($id)
     {
         $deliverable = PfeDeliverable::findOrFail($id);

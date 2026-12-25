@@ -80,6 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pfe-projects/{projectId}/deliverables', [PfeDeliverableController::class, 'index']);
     Route::post('/pfe-deliverables', [PfeDeliverableController::class, 'store']);
     Route::put('/pfe-deliverables/{id}', [PfeDeliverableController::class, 'update']);
+    Route::get('/pfe-deliverables/{id}/download', [PfeDeliverableController::class, 'download']);
     Route::delete('/pfe-deliverables/{id}', [PfeDeliverableController::class, 'destroy']);
     Route::post('/pfe-deliverables/{id}/review', [PfeDeliverableController::class, 'review']);
 });

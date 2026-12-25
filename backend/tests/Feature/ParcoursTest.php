@@ -60,7 +60,12 @@ class ParcoursTest extends TestCase
         $livrable = $this->postJson('/api/pfe-deliverables', ['projet_id' => $projet['id'], 'phase_id' => $phase, 'titre' => 'Cahier', 'categorie' => 'rapport', 'url' => 'https://example.com'])->assertCreated()->json('id');
         $this->getJson('/api/pfe-projects')->assertOk()->assertJsonPath('data.0.statut_global', 'en_cours');
 
+        $fichier = $this->post('/api/pfe-deliverables', ['projet_id' => $projet['id'], 'titre' => 'Rapport', 'categorie' => 'rapport', 'fichier' => UploadedFile::fake()->create('v1.pdf', 10)], ['Accept' => 'application/json'])->assertCreated()->json('id');
+        $this->post("/api/pfe-deliverables/$fichier", ['_method' => 'PUT', 'titre' => 'Rapport', 'fichier' => UploadedFile::fake()->create('v2.pdf', 10)], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('version', 2);
+        $this->getJson("/api/pfe-projects/{$projet['id']}")->assertOk()->assertJsonCount(2, 'livrables');
+
         Sanctum::actingAs($encadrant);
+        $this->get("/api/pfe-deliverables/$fichier/download")->assertOk();
         $this->getJson('/api/dashboard')->assertOk();
         $this->getJson('/api/statistics')->assertOk();
         $this->getJson('/api/stages?statut=')->assertOk()->assertJsonCount(1, 'data');

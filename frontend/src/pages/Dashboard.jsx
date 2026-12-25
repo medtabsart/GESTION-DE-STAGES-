@@ -92,7 +92,7 @@ const Dashboard = () => {
             color="blue"
           />
           <StatCard
-            title="Notifications"
+            title="Messages non lus"
             value={dashboardData.messages_non_lus}
             icon={FileText}
             color="green"

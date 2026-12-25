@@ -3,7 +3,6 @@ import axios from 'axios'
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
   headers: {
-    'Content-Type': 'application/json',
     'Accept': 'application/json',
   },
 })
@@ -110,6 +109,8 @@ export const pfeAPI = {
   getDeliverables: (projectId) => api.get(`/pfe-projects/${projectId}/deliverables`),
   createDeliverable: (data) => api.post('/pfe-deliverables', data),
   updateDeliverable: (id, data) => api.put(`/pfe-deliverables/${id}`, data),
+  replaceDeliverable: (id, data) => api.post(`/pfe-deliverables/${id}`, data),
+  downloadDeliverable: (id) => api.get(`/pfe-deliverables/${id}/download`, { responseType: 'blob' }),
   deleteDeliverable: (id) => api.delete(`/pfe-deliverables/${id}`),
   reviewDeliverable: (id, data) => api.post(`/pfe-deliverables/${id}/review`, data),
 }

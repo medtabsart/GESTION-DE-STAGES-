@@ -3,22 +3,35 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { stageAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit, Trash2 } from 'lucide-react'
+import { FormModal, ErrorBox, useSave, useUsers, toDate } from '../components/ui'
 
 const Stages = () => {
   const { isAdmin, isEncadrant } = useAuth()
   const [statutFilter, setStatutFilter] = useState('')
   const queryClient = useQueryClient()
+  const [editing, setEditing] = useState(null)
+  const stagiaires = useUsers('stagiaire', isAdmin())
+  const encadrants = useUsers('encadrant', isAdmin())
+  const save = useSave(
+    (values) => (editing.id ? stageAPI.update(editing.id, values) : stageAPI.create(values)),
+    ['stages', 'dashboard'],
+    () => setEditing(null),
+  )
+  const open = (stage) => {
+    save.reset()
+    setEditing(stage)
+  }
 
   const { data: stages, isLoading } = useQuery({
     queryKey: ['stages', { statut: statutFilter }],
-    queryFn: () => stageAPI.getAll({ statut: statutFilter }),
+    queryFn: () => stageAPI.getAll({ statut: statutFilter, per_page: 200 }),
     enabled: isAdmin() || isEncadrant(),
   })
 
   const deleteMutation = useMutation({
     mutationFn: stageAPI.delete,
     onSuccess: () => {
-      queryClient.invalidateQueries(['stages'])
+      queryClient.invalidateQueries({ queryKey: ['stages'] })
     },
   })
 
@@ -33,12 +46,39 @@ const Stages = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Gestion des stages</h1>
         {isAdmin() && (
-          <button className="btn btn-primary flex items-center">
+          <button className="btn btn-primary flex items-center" onClick={() => open({})}>
             <Plus className="h-4 w-4 mr-2" />
             Nouveau stage
           </button>
         )}
       </div>
+
+      <ErrorBox error={deleteMutation.error} />
+
+      {editing && (
+        <FormModal
+          title={editing.id ? 'Modifier le stage' : 'Nouveau stage'}
+          initial={{ ...editing, date_debut: toDate(editing.date_debut), date_fin: toDate(editing.date_fin) }}
+          mutation={save}
+          onSubmit={(values) => save.mutate(values)}
+          onClose={() => setEditing(null)}
+          fields={[
+            { name: 'intitule', label: 'Intitulé', required: true },
+            { name: 'organisme', label: 'Organisme', required: true },
+            { name: 'description', label: 'Description', type: 'textarea' },
+            { name: 'date_debut', label: 'Date de début', type: 'date', required: true },
+            { name: 'date_fin', label: 'Date de fin', type: 'date', required: true },
+            { name: 'statut', label: 'Statut', type: 'select', required: true, options: [
+              { value: 'a_venir', label: 'À venir' },
+              { value: 'en_cours', label: 'En cours' },
+              { value: 'termine', label: 'Terminé' },
+              { value: 'annule', label: 'Annulé' },
+            ] },
+            { name: 'stagiaire_id', label: 'Stagiaire', type: 'select', required: true, options: stagiaires },
+            { name: 'encadrant_id', label: 'Encadrant', type: 'select', required: true, options: encadrants },
+          ]}
+        />
+      )}
 
       <div className="card mb-6">
         <select
@@ -55,7 +95,7 @@ const Stages = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {stages?.data?.map((stage) => (
+        {stages?.data?.data?.map((stage) => (
           <div key={stage.id} className="card">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
               {stage.intitule}
@@ -104,11 +144,11 @@ const Stages = () => {
             </div>
             {isAdmin() && (
               <div className="mt-4 pt-4 border-t flex justify-end space-x-2">
-                <button className="text-indigo-600 hover:text-indigo-900">
+                <button className="text-indigo-600 hover:text-indigo-900" onClick={() => open(stage)} aria-label="Modifier">
                   <Edit className="h-4 w-4" />
                 </button>
                 <button
-                  onClick={() => deleteMutation.mutate(stage.id)}
+                  onClick={() => window.confirm(`Supprimer « ${stage.intitule} » ?`) && deleteMutation.mutate(stage.id)}
                   className="text-red-600 hover:text-red-900"
                 >
                   <Trash2 className="h-4 w-4" />

@@ -2,17 +2,28 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { Plus, Edit, Trash2, Search } from 'lucide-react'
+import { Plus, Edit, Trash2 } from 'lucide-react'
+import { FormModal, ErrorBox, useSave } from '../components/ui'
 
 const Users = () => {
   const { isAdmin } = useAuth()
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
   const queryClient = useQueryClient()
+  const [editing, setEditing] = useState(null) // null: closed, {}: new, user: edit
+  const save = useSave(
+    (values) => (editing.id ? userAPI.update(editing.id, values) : userAPI.create(values)),
+    ['users', 'dashboard'],
+    () => setEditing(null),
+  )
+  const open = (user) => {
+    save.reset()
+    setEditing(user)
+  }
 
   const { data: users, isLoading } = useQuery({
     queryKey: ['users', { search, role: roleFilter }],
-    queryFn: () => userAPI.getAll({ search, role: roleFilter }),
+    queryFn: () => userAPI.getAll({ search, role: roleFilter, per_page: 200 }),
     enabled: isAdmin(),
   })
 
@@ -40,11 +51,39 @@ const Users = () => {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Gestion des utilisateurs</h1>
-        <button className="btn btn-primary flex items-center">
+        <button className="btn btn-primary flex items-center" onClick={() => open({})}>
           <Plus className="h-4 w-4 mr-2" />
           Nouvel utilisateur
         </button>
       </div>
+
+      <ErrorBox error={deleteMutation.error || toggleStatusMutation.error} />
+
+      {editing && (
+        <FormModal
+          title={editing.id ? "Modifier l'utilisateur" : 'Nouvel utilisateur'}
+          initial={editing}
+          mutation={save}
+          onSubmit={(values) => save.mutate(values)}
+          onClose={() => setEditing(null)}
+          fields={[
+            { name: 'prenom', label: 'Prénom', required: true },
+            { name: 'nom', label: 'Nom', required: true },
+            { name: 'email', label: 'Email', type: 'email', required: true },
+            ...(editing.id ? [] : [{ name: 'password', label: 'Mot de passe (8 caractères min.)', type: 'password', required: true }]),
+            { name: 'role', label: 'Rôle', type: 'select', required: true, options: [
+              { value: 'admin', label: 'Administrateur' },
+              { value: 'encadrant', label: 'Encadrant' },
+              { value: 'stagiaire', label: 'Stagiaire' },
+            ] },
+            { name: 'telephone', label: 'Téléphone' },
+            { name: 'etablissement', label: 'Établissement (stagiaire)' },
+            { name: 'filiere', label: 'Filière (stagiaire)' },
+            { name: 'fonction', label: 'Fonction (encadrant)' },
+            { name: 'service', label: 'Service (encadrant)' },
+          ]}
+        />
+      )}
 
       <div className="card mb-6">
         <div className="flex space-x-4">
@@ -92,7 +131,7 @@ const Users = () => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {users?.data?.map((user) => (
+            {users?.data?.data?.map((user) => (
               <tr key={user.id}>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-medium text-gray-900">
@@ -119,7 +158,7 @@ const Users = () => {
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button className="text-indigo-600 hover:text-indigo-900 mr-3">
+                  <button className="text-indigo-600 hover:text-indigo-900 mr-3" onClick={() => open(user)} aria-label="Modifier">
                     <Edit className="h-4 w-4" />
                   </button>
                   <button
@@ -129,7 +168,7 @@ const Users = () => {
                     {user.actif ? 'Désactiver' : 'Activer'}
                   </button>
                   <button
-                    onClick={() => deleteMutation.mutate(user.id)}
+                    onClick={() => window.confirm(`Supprimer ${user.nom_complet} ?`) && deleteMutation.mutate(user.id)}
                     className="text-red-600 hover:text-red-900"
                   >
                     <Trash2 className="h-4 w-4" />

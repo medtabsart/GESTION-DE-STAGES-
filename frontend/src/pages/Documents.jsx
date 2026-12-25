@@ -3,21 +3,24 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { documentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { Upload, Download, Trash2 } from 'lucide-react'
+import { FormModal, ErrorBox, useSave, toFormData } from '../components/ui'
 
 const Documents = () => {
-  const { isStagiaire } = useAuth()
+  const { isStagiaire, isAdmin } = useAuth()
   const [typeFilter, setTypeFilter] = useState('')
   const queryClient = useQueryClient()
+  const [adding, setAdding] = useState(false)
+  const upload = useSave((values) => documentAPI.create(toFormData(values)), ['documents', 'dashboard'], () => setAdding(false))
 
   const { data: documents, isLoading } = useQuery({
     queryKey: ['documents', { type: typeFilter }],
-    queryFn: () => documentAPI.getAll({ type: typeFilter }),
+    queryFn: () => documentAPI.getAll({ type: typeFilter, per_page: 200 }),
   })
 
   const deleteMutation = useMutation({
     mutationFn: documentAPI.delete,
     onSuccess: () => {
-      queryClient.invalidateQueries(['documents'])
+      queryClient.invalidateQueries({ queryKey: ['documents'] })
     },
   })
 
@@ -43,12 +46,32 @@ const Documents = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Documents</h1>
         {isStagiaire() && (
-          <button className="btn btn-primary flex items-center">
+          <button className="btn btn-primary flex items-center" onClick={() => { upload.reset(); setAdding(true) }}>
             <Upload className="h-4 w-4 mr-2" />
             Déposer un document
           </button>
         )}
       </div>
+
+      <ErrorBox error={deleteMutation.error} />
+
+      {adding && (
+        <FormModal
+          title="Déposer un document"
+          mutation={upload}
+          onSubmit={(values) => upload.mutate(values)}
+          onClose={() => setAdding(false)}
+          fields={[
+            { name: 'titre', label: 'Titre', required: true },
+            { name: 'type', label: 'Type', type: 'select', required: true, options: [
+              { value: 'rapport_intermediaire', label: 'Rapport intermédiaire' },
+              { value: 'rapport_final', label: 'Rapport final' },
+              { value: 'autre', label: 'Autre' },
+            ] },
+            { name: 'fichier', label: 'Fichier (PDF, Word, Excel, PowerPoint, image, 10 Mo max)', type: 'file', required: true },
+          ]}
+        />
+      )}
 
       <div className="card mb-6">
         <select
@@ -88,7 +111,7 @@ const Documents = () => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {documents?.data?.map((doc) => (
+            {documents?.data?.data?.map((doc) => (
               <tr key={doc.id}>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-medium text-gray-900">{doc.titre}</div>
@@ -117,9 +140,9 @@ const Documents = () => {
                   >
                     <Download className="h-4 w-4" />
                   </button>
-                  {(isStagiaire() || doc.stagiaire_id === doc.stagiaire?.id) && (
+                  {(isStagiaire() || isAdmin()) && (
                     <button
-                      onClick={() => deleteMutation.mutate(doc.id)}
+                      onClick={() => window.confirm(`Supprimer « ${doc.titre} » ?`) && deleteMutation.mutate(doc.id)}
                       className="text-red-600 hover:text-red-900"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -130,7 +153,7 @@ const Documents = () => {
             ))}
           </tbody>
         </table>
-        {documents?.data?.length === 0 && (
+        {documents?.data?.data?.length === 0 && (
           <div className="text-center py-8 text-gray-500">Aucun document</div>
         )}
       </div>
