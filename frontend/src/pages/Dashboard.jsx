@@ -8,7 +8,7 @@ const Dashboard = () => {
 
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['dashboard'],
-    queryFn: dashboardAPI.get,
+    queryFn: async () => (await dashboardAPI.get()).data,
   })
 
   if (isLoading) {
