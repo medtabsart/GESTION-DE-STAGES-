@@ -15,6 +15,7 @@ const Layout = () => {
   const navItems = [
     { path: '/dashboard', label: 'Tableau de bord', show: true },
     { path: '/users', label: 'Utilisateurs', show: isAdmin() },
+    { path: '/users/import', label: 'Importer des comptes', show: isEncadrant() },
     { path: '/stages', label: 'Stages', show: isAdmin() || isEncadrant() },
     { path: '/assignments', label: 'Affectations', show: isAdmin() },
     { path: '/messages', label: 'Messagerie', show: isEncadrant() || isStagiaire() },

@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\UserImportController;
 use App\Http\Controllers\Api\StageController;
 use App\Http\Controllers\Api\AssignmentController;
 use App\Http\Controllers\Api\ConversationController;
@@ -34,6 +35,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/stages/{stage}/status', [StageController::class, 'updateStatus']);
         Route::apiResource('assignments', AssignmentController::class);
     });
+
+    Route::post('/users/import', [UserImportController::class, 'store'])->middleware('role:admin,encadrant');
 
     Route::middleware('role:encadrant')->group(function () {
         Route::get('/my-interns', [AssignmentController::class, 'myInterns']);

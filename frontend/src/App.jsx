@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import { ForgotPassword, ResetPassword } from './pages/Password'
 import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
+import ImportUsers from './pages/ImportUsers'
 import Stages from './pages/Stages'
 import Assignments from './pages/Assignments'
 import Messages from './pages/Messages'
@@ -38,6 +39,7 @@ function App() {
             <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/users" element={<Users />} />
+              <Route path="/users/import" element={<ImportUsers />} />
               <Route path="/stages" element={<Stages />} />
               <Route path="/assignments" element={<Assignments />} />
               <Route path="/messages" element={<Messages />} />

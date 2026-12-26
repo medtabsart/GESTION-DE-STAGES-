@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { Plus, Edit, Trash2 } from 'lucide-react'
+import { Plus, Edit, Trash2, Upload } from 'lucide-react'
 import { FormModal, ErrorBox, useSave, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink } from '../components/ui'
 
 const Users = () => {
@@ -51,6 +52,10 @@ const Users = () => {
   return (
     <div>
       <PageHeader title="Utilisateurs" subtitle="Administrateurs, encadrants et stagiaires">
+        <Link to="/users/import" className="btn btn-secondary">
+          <Upload className="h-4 w-4" />
+          Importer (Excel)
+        </Link>
         <button className="btn btn-primary" onClick={() => open({})}>
           <Plus className="h-4 w-4" />
           Nouvel utilisateur
