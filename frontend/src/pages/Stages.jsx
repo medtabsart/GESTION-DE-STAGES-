@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { stageAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit, Trash2 } from 'lucide-react'
-import { FormModal, ErrorBox, useSave, useUsers, toDate, PageHeader, Badge, EmptyState, Loading, ConfirmDialog } from '../components/ui'
+import { FormModal, ErrorBox, useSave, useUsers, toDate, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink } from '../components/ui'
 
 const Stages = () => {
   const { isAdmin, isEncadrant } = useAuth()
@@ -114,6 +114,7 @@ const Stages = () => {
                   {stage.stagiaire?.prenom} {stage.stagiaire?.nom}
                 </span>
               </div>
+              {stage.stagiaire?.github_url && <div className="flex justify-end"><GithubLink url={stage.stagiaire.github_url} /></div>}
               <div className="flex justify-between">
                 <span className="text-slate-500">Encadrant:</span>
                 <span className="font-medium">

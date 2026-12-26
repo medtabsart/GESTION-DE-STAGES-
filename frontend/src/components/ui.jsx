@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { X, Inbox } from 'lucide-react'
+import { X, Inbox, Github } from 'lucide-react'
 import { userAPI } from '../services/api'
 
 export const errorText = (error) => {
@@ -57,6 +57,13 @@ export const Badge = ({ value, tone, children }) => (
     {children ?? label(value)}
   </span>
 )
+
+export const GithubLink = ({ url }) =>
+  url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="btn-link -ml-2">
+      <Github className="h-4 w-4" aria-hidden="true" />GitHub
+    </a>
+  ) : null
 
 export const PageHeader = ({ title, subtitle, children }) => (
   <div className="flex flex-wrap gap-3 justify-between items-end mb-6">

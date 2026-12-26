@@ -14,6 +14,7 @@ const Profile = () => {
     filiere: user?.filiere || '',
     fonction: user?.fonction || '',
     service: user?.service || '',
+    ...(user?.role === 'stagiaire' && { github_url: user?.github_url || '' }),
   })
 
   // updateProfile envoie la requête et met à jour l'utilisateur connecté
@@ -80,6 +81,14 @@ const Profile = () => {
               onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
             />
           </div>
+
+          {user?.role === 'stagiaire' && (
+            <label className="label">
+              Lien GitHub
+              <input type="url" placeholder="https://github.com/votre-nom" className="input mt-1" value={formData.github_url} onChange={(e) => setFormData({ ...formData, github_url: e.target.value })} />
+              <span className="block mt-1 text-xs font-normal text-slate-500">Visible par votre encadrant et l'administration.</span>
+            </label>
+          )}
 
           {user?.role === 'stagiaire' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

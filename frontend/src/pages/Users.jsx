@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit, Trash2 } from 'lucide-react'
-import { FormModal, ErrorBox, useSave, PageHeader, Badge, EmptyState, Loading, ConfirmDialog } from '../components/ui'
+import { FormModal, ErrorBox, useSave, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink } from '../components/ui'
 
 const Users = () => {
   const { isAdmin } = useAuth()
@@ -125,6 +125,7 @@ const Users = () => {
                     <span>
                       <span className="block font-medium text-ink">{user.prenom} {user.nom}</span>
                       <span className="block text-slate-500 break-all">{user.email}</span>
+                      <GithubLink url={user.github_url} />
                     </span>
                   </td>
                   <td data-label="Rôle"><Badge value={user.role} /></td>

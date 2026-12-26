@@ -27,6 +27,7 @@ class User extends Authenticatable
         'fonction',
         'service',
         'photo',
+        'github_url',
     ];
 
     protected $hidden = [

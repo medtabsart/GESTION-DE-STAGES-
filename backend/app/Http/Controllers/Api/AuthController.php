@@ -64,12 +64,15 @@ class AuthController extends Controller
             'filiere' => 'sometimes|nullable|string|max:255',
             'fonction' => 'sometimes|nullable|string|max:255',
             'service' => 'sometimes|nullable|string|max:255',
+            'github_url' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:#^https://github\.com/[A-Za-z0-9-]+/?$#'],
+        ], [
+            'github_url.regex' => 'Le lien GitHub doit être de la forme https://github.com/votre-nom.',
         ]);
 
         $user->update($request->only([
             'nom', 'prenom', 'telephone', 
             'etablissement', 'filiere', 
-            'fonction', 'service'
+            'fonction', 'service', 'github_url',
         ]));
 
         return response()->json($user);
