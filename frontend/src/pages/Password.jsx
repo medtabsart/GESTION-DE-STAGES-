@@ -3,17 +3,20 @@ import { useMutation } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { authAPI } from '../services/api'
 import { ErrorBox } from '../components/ui'
+import PublicLayout from '../components/PublicLayout'
 
 const Card = ({ title, children }) => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-    <div className="card w-full max-w-md space-y-4">
-      <h1 className="text-2xl font-bold text-center">{title}</h1>
-      {children}
-      <p className="text-center text-sm">
-        <Link to="/login" className="text-primary-600 hover:underline">Retour à la connexion</Link>
-      </p>
+  <PublicLayout>
+    <div className="px-4 py-12">
+      <div className="max-w-sm mx-auto bg-white rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6 space-y-4">
+        <h1 className="text-lg font-medium text-center border-b border-slate-200 pb-4">{title}</h1>
+        {children}
+        <p className="text-center text-sm">
+          <Link to="/login" className="text-primary-700 hover:underline">Retour à la connexion</Link>
+        </p>
+      </div>
     </div>
-  </div>
+  </PublicLayout>
 )
 
 export const ForgotPassword = () => {
@@ -27,7 +30,7 @@ export const ForgotPassword = () => {
         <p className="text-green-700 text-center">{send.data.data.message}</p>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
-          <input className="input" type="email" required placeholder="Adresse e-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="label">Email<input className="input mt-1" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           <button className="btn btn-primary w-full" disabled={send.isPending}>Envoyer le lien</button>
         </form>
       )}
@@ -50,8 +53,8 @@ export const ResetPassword = () => {
         <p className="text-green-700 text-center">{reset.data.data.message}</p>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); reset.mutate() }}>
-          <input className="input" type="password" required minLength="8" placeholder="Nouveau mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <input className="input" type="password" required minLength="8" placeholder="Confirmation" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
+          <label className="label">Nouveau mot de passe (8 caractères min.)<input className="input mt-1" type="password" required minLength="8" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <label className="label">Confirmation<input className="input mt-1" type="password" required minLength="8" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} /></label>
           <button className="btn btn-primary w-full" disabled={reset.isPending}>Réinitialiser</button>
         </form>
       )}

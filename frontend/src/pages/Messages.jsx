@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Send, Plus, Megaphone } from 'lucide-react'
+import { Send, Plus, Megaphone, ArrowLeft } from 'lucide-react'
 import { conversationAPI, assignmentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { FormModal, ErrorBox, useSave } from '../components/ui'
+import { FormModal, ErrorBox, useSave, PageHeader, EmptyState, Loading } from '../components/ui'
 
 const Messages = () => {
   const { user, isEncadrant, isStagiaire } = useAuth()
@@ -62,7 +62,7 @@ const Messages = () => {
   })
 
   if (!allowed) return <div>Accès non autorisé</div>
-  if (isLoading) return <div>Chargement...</div>
+  if (isLoading) return <Loading />
 
   const current = conversations?.find((c) => c.id === selected)
   const canReply = current && (current.type === 'privee' || current.cree_par === user.id)
@@ -71,21 +71,20 @@ const Messages = () => {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Messagerie</h1>
+      <PageHeader title="Messagerie">
         {isEncadrant() && (
-          <div className="flex gap-2">
-            <button className="btn btn-secondary flex items-center" onClick={() => { announce.reset(); setModal('announcement') }}>
-              <Megaphone className="h-4 w-4 mr-2" />
+          <>
+            <button className="btn btn-secondary" onClick={() => { announce.reset(); setModal('announcement') }}>
+              <Megaphone className="h-4 w-4" />
               Annonce
             </button>
-            <button className="btn btn-primary flex items-center" onClick={() => { create.reset(); setModal('conversation') }}>
-              <Plus className="h-4 w-4 mr-2" />
+            <button className="btn btn-primary" onClick={() => { create.reset(); setModal('conversation') }}>
+              <Plus className="h-4 w-4" />
               Nouvelle conversation
             </button>
-          </div>
+          </>
         )}
-      </div>
+      </PageHeader>
 
       {modal === 'conversation' && (
         <FormModal
@@ -107,33 +106,39 @@ const Messages = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="card">
+        <div className={`card ${selected ? 'hidden lg:block' : ''}`}>
           <h2 className="text-lg font-semibold mb-4">Conversations</h2>
           <div className="space-y-2">
             {conversations?.map((conv) => (
               <button
                 key={conv.id}
                 onClick={() => { setSelected(conv.id); send.reset() }}
-                className={`w-full text-left p-3 rounded-lg flex justify-between items-start ${selected === conv.id ? 'bg-primary-50' : 'hover:bg-gray-50'}`}
+                className={`w-full text-left p-3 rounded-lg flex justify-between items-start ${selected === conv.id ? 'bg-primary-50' : 'hover:bg-slate-50'}`}
               >
-                <span>
-                  <span className="block font-medium text-gray-900">{title(conv)}</span>
-                  <span className="block text-sm text-gray-500 truncate max-w-[14rem]">{conv.last_message?.contenu}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium text-slate-900">{title(conv)}</span>
+                  <span className="block text-sm text-slate-500 truncate">{conv.last_message?.contenu}</span>
                 </span>
-                {conv.non_lus_count > 0 && <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1">{conv.non_lus_count}</span>}
+                {conv.non_lus_count > 0 && <span className="bg-red-700 text-white text-xs rounded-full px-2 py-1">{conv.non_lus_count}</span>}
               </button>
             ))}
-            {conversations?.length === 0 && <p className="text-gray-500 text-sm">Aucune conversation</p>}
+            {conversations?.length === 0 && <EmptyState title="Aucune conversation">{isEncadrant() ? 'Démarrez-en une avec « Nouvelle conversation ».' : 'Les messages de votre encadrant apparaîtront ici.'}</EmptyState>}
           </div>
         </div>
 
-        <div className="lg:col-span-2 card h-[28rem] flex flex-col">
+        <div className={`lg:col-span-2 card h-[70vh] lg:h-[30rem] flex-col ${selected ? 'flex' : 'hidden lg:flex'}`}>
+          {current && (
+            <div className="flex items-center gap-2 border-b pb-3 mb-3">
+              <button type="button" className="btn-link lg:hidden" onClick={() => setSelected(null)} aria-label="Retour aux conversations"><ArrowLeft className="h-5 w-5" /></button>
+              <h2 className="font-semibold">{title(current)}</h2>
+            </div>
+          )}
           <div className="flex-1 overflow-y-auto space-y-2 flex flex-col-reverse">
             <div className="space-y-2">
-              {!selected && <p className="text-gray-500 text-center">Sélectionnez une conversation</p>}
+              {!selected && <p className="text-slate-500 text-center">Sélectionnez une conversation</p>}
               {selected && messages?.map((m) => (
                 <div key={m.id} className={`flex ${m.expediteur_id === user.id ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`rounded-lg px-3 py-2 max-w-[80%] ${m.expediteur_id === user.id ? 'bg-primary-600 text-white' : 'bg-gray-100'}`}>
+                  <div className={`rounded-lg px-3 py-2 max-w-[80%] ${m.expediteur_id === user.id ? 'bg-primary-600 text-white' : 'bg-slate-100'}`}>
                     <p className="whitespace-pre-wrap break-words">{m.contenu}</p>
                     <p className="text-xs opacity-70">{new Date(m.envoye_le).toLocaleString('fr-FR')}</p>
                   </div>
@@ -149,7 +154,7 @@ const Messages = () => {
               if (text.trim()) send.mutate(text.trim())
             }}
           >
-            <input type="text" placeholder="Écrivez votre message..." className="input flex-1" value={text} disabled={!canReply} onChange={(e) => setText(e.target.value)} />
+            <input type="text" aria-label="Votre message" placeholder="Écrivez votre message..." className="input flex-1 min-w-0" value={text} disabled={!canReply} onChange={(e) => setText(e.target.value)} />
             <button className="btn btn-primary" disabled={!canReply || send.isPending} aria-label="Envoyer">
               <Send className="h-4 w-4" />
             </button>

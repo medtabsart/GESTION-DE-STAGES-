@@ -3,33 +3,36 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-gray-50 text-gray-900;
-  }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-slate-50 text-slate-800 antialiased; }
+  h1, h2, h3 { @apply text-ink; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-primary-500; outline-style: solid; }
 }
 
 @layer components {
-  .btn {
-    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200;
-  }
-  
-  .btn-primary {
-    @apply bg-primary-600 text-white hover:bg-primary-700;
-  }
-  
-  .btn-secondary {
-    @apply bg-gray-200 text-gray-800 hover:bg-gray-300;
-  }
-  
-  .btn-danger {
-    @apply bg-red-600 text-white hover:bg-red-700;
-  }
-  
-  .input {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
-  }
-  
-  .card {
-    @apply bg-white rounded-lg shadow-md p-6;
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-[2.5rem] px-5 py-2 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-primary-600 text-white hover:bg-primary-700; }
+  .btn-secondary { @apply bg-white text-ink border border-slate-300 hover:bg-slate-100; }
+  .btn-accent { @apply bg-white text-accent-dark border-2 border-accent hover:bg-orange-50; }
+  .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
+  .btn-link { @apply inline-flex items-center gap-1.5 min-h-[2rem] px-2 rounded-md text-sm font-medium text-primary-700 hover:bg-primary-50; }
+  .btn-link-danger { @apply text-red-700 hover:bg-red-50; }
+
+  .label { @apply block text-sm font-medium text-slate-700; }
+  .input { @apply w-full px-4 py-2 text-sm bg-white border border-slate-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-slate-100 disabled:text-slate-500; }
+  textarea.input { @apply rounded-2xl; }
+
+  .card { @apply bg-white rounded-xl border border-slate-200 shadow-card p-5; }
+
+  /* Sous 768px, chaque ligne de tableau devient une fiche : aucune colonne cachée */
+  .table { @apply w-full text-sm text-left; }
+  .table th { @apply px-4 py-3 bg-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-600; }
+  .table td { @apply px-4 py-3 border-t border-slate-200 align-middle break-words; }
+  @media (max-width: 767px) {
+    .table thead { @apply sr-only; }
+    .table, .table tbody, .table tr, .table td { display: block; }
+    .table tr { @apply border-t border-slate-200 py-2; }
+    .table td { @apply flex justify-between items-center gap-4 border-0 py-1.5 text-right; }
+    .table td::before { content: attr(data-label); @apply text-left text-xs font-semibold uppercase text-slate-500 shrink-0; }
   }
 }

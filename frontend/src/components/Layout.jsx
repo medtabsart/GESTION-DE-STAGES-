@@ -1,91 +1,73 @@
-import { Outlet, Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Outlet, Link, NavLink, useLocation } from 'react-router-dom'
+import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { 
-  LayoutDashboard, 
-  Users, 
-  Calendar, 
-  UserCheck, 
-  MessageSquare, 
-  FileText, 
-  BookOpen, 
-  User, 
-  LogOut
-} from 'lucide-react'
+import { label } from './ui'
+import Brand from './Brand'
 
 const Layout = () => {
   const { user, logout, isAdmin, isEncadrant, isStagiaire } = useAuth()
-  const location = useLocation()
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => setOpen(false), [pathname])
 
   const navItems = [
-    { path: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, show: true },
-    { path: '/users', label: 'Utilisateurs', icon: Users, show: isAdmin() },
-    { path: '/stages', label: 'Stages', icon: Calendar, show: isAdmin() || isEncadrant() },
-    { path: '/assignments', label: 'Affectations', icon: UserCheck, show: isAdmin() },
-    { path: '/messages', label: 'Messagerie', icon: MessageSquare, show: isEncadrant() || isStagiaire() },
-    { path: '/documents', label: 'Documents', icon: FileText, show: true },
-    { path: '/pfe', label: 'Projet PFE', icon: BookOpen, show: true },
-    { path: '/profile', label: 'Mon Profil', icon: User, show: true },
-  ]
+    { path: '/dashboard', label: 'Tableau de bord', show: true },
+    { path: '/users', label: 'Utilisateurs', show: isAdmin() },
+    { path: '/stages', label: 'Stages', show: isAdmin() || isEncadrant() },
+    { path: '/assignments', label: 'Affectations', show: isAdmin() },
+    { path: '/messages', label: 'Messagerie', show: isEncadrant() || isStagiaire() },
+    { path: '/documents', label: 'Documents', show: true },
+    { path: '/pfe', label: 'Projet PFE', show: true },
+  ].filter((item) => item.show)
 
-  const isActive = (path) => location.pathname === path
+  const linkClass = ({ isActive }) =>
+    `font-medium whitespace-nowrap border-b-4 ${isActive ? 'border-primary-500 text-primary-700' : 'border-transparent text-ink hover:text-primary-700'}`
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex justify-between h-16">
-            <div className="flex">
-              <div className="flex-shrink-0 flex items-center">
-                <h1 className="text-xl font-bold text-primary-600">Gestion des Stages</h1>
-              </div>
-              <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
-                {navItems.filter(item => item.show).map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-                      isActive(item.path)
-                        ? 'border-primary-500 text-gray-900'
-                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                    }`}
-                  >
-                    <item.icon className="h-4 w-4 mr-2" />
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-700">
-                  {user?.prenom} {user?.nom}
-                </span>
-                <span className="text-xs bg-primary-100 text-primary-800 px-2 py-1 rounded">
-                  {user?.role}
-                </span>
-              </div>
-              <button
-                onClick={logout}
-                className="p-2 text-gray-400 hover:text-red-600"
-                title="Déconnexion"
-              >
-                <LogOut className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
+    <div className="min-h-screen flex flex-col">
+      <header className="relative">
+        <Brand />
+        <div className="bg-charcoal h-[4.5rem] flex items-center justify-end gap-2 sm:gap-4 px-4 lg:px-12">
+          <Link to="/profile" title="Mon profil" className="flex items-center gap-2 bg-white text-ink rounded-full px-4 py-2 text-sm font-semibold hover:bg-primary-50">
+            <UserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:block max-w-[14rem] truncate">{user?.prenom} {user?.nom}</span>
+            <span className="hidden md:block font-normal text-slate-500">· {label(user?.role)}</span>
+            <span className="sr-only sm:hidden">Mon profil</span>
+          </Link>
+          <button onClick={logout} className="flex items-center gap-2 text-white text-sm p-2 rounded-full hover:bg-white/10" aria-label="Déconnexion" title="Déconnexion">
+            <LogOut className="h-5 w-5" />
+            <span className="hidden md:inline">Déconnexion</span>
+          </button>
+          <button onClick={() => setOpen(!open)} className="lg:hidden text-white p-2" aria-expanded={open} aria-label="Menu">
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
-        <div className="sm:hidden flex overflow-x-auto space-x-4 px-4 py-2 border-t">
-          {navItems.filter(item => item.show).map((item) => (
-            <Link key={item.path} to={item.path} className={`text-sm whitespace-nowrap ${isActive(item.path) ? 'text-primary-600 font-semibold' : 'text-gray-500'}`}>
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
 
-      <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Navigation principale" className="hidden lg:flex justify-end gap-8 bg-white border-b border-slate-200 px-12 h-16 items-stretch">
+          {navItems.map((item) => (
+            <NavLink key={item.path} to={item.path} className={(s) => `${linkClass(s)} flex items-center pt-1 text-sm`}>{item.label}</NavLink>
+          ))}
+        </nav>
+        {open && (
+          <nav aria-label="Menu mobile" className="lg:hidden bg-white border-b border-slate-200 shadow-card px-4 pb-3">
+            {[...navItems, { path: '/profile', label: 'Mon profil' }].map((item) => (
+              <NavLink key={item.path} to={item.path} className={({ isActive }) => `block rounded-lg px-3 py-3 font-medium ${isActive ? 'bg-primary-50 text-primary-700' : 'text-ink'}`}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
+      </header>
+
+      <main className="flex-1 w-full max-w-6xl mx-auto py-8 px-4">
         <Outlet />
       </main>
+
+      <footer className="bg-charcoal text-white text-sm text-center px-4 py-5">
+        Gestion de Stages © {new Date().getFullYear()}
+      </footer>
     </div>
   )
 }

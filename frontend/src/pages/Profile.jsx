@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { profileAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { ErrorBox, PageHeader, label } from '../components/ui'
 
 const Profile = () => {
   const { user, updateProfile } = useAuth()
@@ -15,13 +16,8 @@ const Profile = () => {
     service: user?.service || '',
   })
 
-  const mutation = useMutation({
-    mutationFn: profileAPI.update,
-    onSuccess: (data) => {
-      updateProfile(data)
-      alert('Profil mis à jour avec succès')
-    },
-  })
+  // updateProfile envoie la requête et met à jour l'utilisateur connecté
+  const mutation = useMutation({ mutationFn: updateProfile })
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -30,13 +26,15 @@ const Profile = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Mon Profil</h1>
+      <PageHeader title="Mon profil" subtitle={label(user?.role)} />
 
       <div className="card max-w-2xl">
+        <ErrorBox error={mutation.error} />
+        {mutation.isSuccess && <p role="status" className="mb-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-2">Profil mis à jour avec succès.</p>}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="label mb-1">
                 Nom
               </label>
               <input
@@ -47,7 +45,7 @@ const Profile = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="label mb-1">
                 Prénom
               </label>
               <input
@@ -60,19 +58,19 @@ const Profile = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="label mb-1">
               Email
             </label>
             <input
               type="email"
-              className="input bg-gray-100"
+              className="input"
               value={user?.email}
               disabled
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="label mb-1">
               Téléphone
             </label>
             <input
@@ -86,7 +84,7 @@ const Profile = () => {
           {user?.role === 'stagiaire' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="label mb-1">
                   Établissement
                 </label>
                 <input
@@ -97,7 +95,7 @@ const Profile = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="label mb-1">
                   Filière
                 </label>
                 <input
@@ -113,7 +111,7 @@ const Profile = () => {
           {user?.role === 'encadrant' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="label mb-1">
                   Fonction
                 </label>
                 <input
@@ -124,7 +122,7 @@ const Profile = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="label mb-1">
                   Service
                 </label>
                 <input
@@ -140,15 +138,48 @@ const Profile = () => {
           <div className="pt-4 border-t">
             <button
               type="submit"
-              disabled={mutation.isLoading}
+              disabled={mutation.isPending}
               className="btn btn-primary"
             >
-              {mutation.isLoading ? 'Enregistrement...' : 'Enregistrer'}
+              {mutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
             </button>
           </div>
         </form>
       </div>
+
+      <PasswordCard />
     </div>
+  )
+}
+
+// Le serveur ferme toutes les sessions après un changement de mot de passe
+const PasswordCard = () => {
+  const [values, setValues] = useState({ current_password: '', password: '', password_confirmation: '' })
+  const change = useMutation({
+    mutationFn: profileAPI.updatePassword,
+    onSuccess: () => {
+      localStorage.removeItem('token')
+      window.location.assign('/login?mdp=ok')
+    },
+  })
+  const fields = [
+    ['current_password', 'Mot de passe actuel', 'current-password'],
+    ['password', 'Nouveau mot de passe (8 caractères min.)', 'new-password'],
+    ['password_confirmation', 'Confirmer le nouveau mot de passe', 'new-password'],
+  ]
+
+  return (
+    <form className="card max-w-2xl mt-5 space-y-3" onSubmit={(e) => { e.preventDefault(); change.mutate(values) }}>
+      <h2 className="font-semibold">Changer le mot de passe</h2>
+      <ErrorBox error={change.error} />
+      {fields.map(([name, text, autoComplete]) => (
+        <label key={name} className="label">
+          {text}
+          <input type="password" required minLength={name === 'current_password' ? undefined : 8} autoComplete={autoComplete} className="input mt-1" value={values[name]} onChange={(e) => setValues({ ...values, [name]: e.target.value })} />
+        </label>
+      ))}
+      <button type="submit" className="btn btn-primary" disabled={change.isPending}>{change.isPending ? 'Modification...' : 'Modifier le mot de passe'}</button>
+    </form>
   )
 }
 

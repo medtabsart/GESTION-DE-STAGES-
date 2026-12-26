@@ -1,6 +1,8 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import Home from './pages/Home'
+import NotFound from './pages/NotFound'
 import Login from './pages/Login'
 import { ForgotPassword, ResetPassword } from './pages/Password'
 import Dashboard from './pages/Dashboard'
@@ -44,7 +46,8 @@ function App() {
               <Route path="/profile" element={<Profile />} />
             </Route>
             
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

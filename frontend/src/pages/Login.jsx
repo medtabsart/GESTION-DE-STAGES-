@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import PublicLayout, { Notice } from '../components/PublicLayout'
 
 const Login = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -26,73 +30,40 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Connexion
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Application de Gestion des Stages
-          </p>
+    <PublicLayout>
+      <Notice />
+      <div className="relative overflow-hidden px-4 py-12">
+        <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-1/3 max-w-md rounded-full bg-primary-100/60 blur-3xl" />
+        <div className="relative max-w-sm mx-auto bg-white rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6">
+          <h1 className="text-center text-lg font-medium border-b border-slate-200 pb-5">Se connecter</h1>
+          {params.get('mdp') === 'ok' && <p role="status" className="mt-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-2">Mot de passe modifié. Reconnectez-vous.</p>}
+          {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm px-4 py-2">{error}</p>}
+          <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+            <label className="label">
+              Email
+              <input id="email" name="email" type="email" autoComplete="email" required className="input !border-ink mt-1 !py-2.5" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+            <div>
+              <label htmlFor="password" className="label">Mot de passe</label>
+              <div className="relative mt-1">
+                <input id="password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required className="input !border-ink !py-2.5 !pr-12" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                  {visible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              <p className="text-right mt-1">
+                <Link to="/forgot-password" className="text-sm text-ink hover:underline">Mot de passe oublié ?</Link>
+              </p>
+            </div>
+            <div className="text-center pt-3">
+              <button type="submit" disabled={loading} className="btn btn-primary !px-8">{loading ? 'Connexion...' : 'Connexion'}</button>
+            </div>
+          </form>
+          <p className="text-center text-sm mt-7">C'est votre première visite ?</p>
+          <p className="text-center text-sm text-primary-700">Demandez votre compte à l'administration.</p>
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-              {error}
-            </div>
-          )}
-          <div className="rounded-md shadow-sm -space-y-px">
-            <div>
-              <label htmlFor="email" className="sr-only">
-                Adresse e-mail
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="input rounded-t-md"
-                placeholder="Adresse e-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="sr-only">
-                Mot de passe
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="input rounded-b-md"
-                placeholder="Mot de passe"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="text-right text-sm">
-            <Link to="/forgot-password" className="text-primary-600 hover:underline">Mot de passe oublié ?</Link>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-primary w-full"
-            >
-              {loading ? 'Connexion...' : 'Se connecter'}
-            </button>
-          </div>
-        </form>
       </div>
-    </div>
+    </PublicLayout>
   )
 }
 

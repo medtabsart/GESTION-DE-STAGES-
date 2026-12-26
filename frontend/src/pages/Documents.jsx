@@ -3,12 +3,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { documentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { Upload, Download, Trash2 } from 'lucide-react'
-import { FormModal, ErrorBox, useSave, toFormData } from '../components/ui'
+import { FormModal, ErrorBox, useSave, toFormData, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, label } from '../components/ui'
 
 const Documents = () => {
   const { isStagiaire, isAdmin } = useAuth()
   const [typeFilter, setTypeFilter] = useState('')
   const queryClient = useQueryClient()
+  const [removing, setRemoving] = useState(null)
   const [adding, setAdding] = useState(false)
   const upload = useSave((values) => documentAPI.create(toFormData(values)), ['documents', 'dashboard'], () => setAdding(false))
 
@@ -24,7 +25,10 @@ const Documents = () => {
     },
   })
 
+  const [downloadError, setDownloadError] = useState(null)
+
   const handleDownload = async (id, nomOriginal) => {
+    setDownloadError(null)
     try {
       const response = await documentAPI.download(id)
       const url = window.URL.createObjectURL(new Blob([response.data]))
@@ -35,25 +39,30 @@ const Documents = () => {
       link.click()
       link.remove()
     } catch (error) {
-      console.error('Download error:', error)
+      setDownloadError(error)
     }
   }
 
-  if (isLoading) return <div>Chargement...</div>
+  if (isLoading && !typeFilter) return <Loading />
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Documents</h1>
+      <PageHeader title="Documents">
+        <select aria-label="Filtrer par type" className="input sm:!w-60" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+          <option value="">Tous les types</option>
+          <option value="rapport_intermediaire">Rapport intermédiaire</option>
+          <option value="rapport_final">Rapport final</option>
+          <option value="autre">Autre</option>
+        </select>
         {isStagiaire() && (
-          <button className="btn btn-primary flex items-center" onClick={() => { upload.reset(); setAdding(true) }}>
-            <Upload className="h-4 w-4 mr-2" />
+          <button className="btn btn-primary" onClick={() => { upload.reset(); setAdding(true) }}>
+            <Upload className="h-4 w-4" />
             Déposer un document
           </button>
         )}
-      </div>
+      </PageHeader>
 
-      <ErrorBox error={deleteMutation.error} />
+      <ErrorBox error={deleteMutation.error || downloadError} />
 
       {adding && (
         <FormModal
@@ -73,88 +82,48 @@ const Documents = () => {
         />
       )}
 
-      <div className="card mb-6">
-        <select
-          className="input w-48"
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-        >
-          <option value="">Tous les types</option>
-          <option value="rapport_intermediaire">Rapport intermédiaire</option>
-          <option value="rapport_final">Rapport final</option>
-          <option value="autre">Autre</option>
-        </select>
-      </div>
+      {removing && (
+        <ConfirmDialog
+          title="Supprimer le document"
+          message={`Supprimer « ${removing.titre} » ? Cette action est définitive.`}
+          onConfirm={() => deleteMutation.mutate(removing.id)}
+          onClose={() => setRemoving(null)}
+        />
+      )}
 
-      <div className="card overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Titre
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Type
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Stagiaire
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Taille
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Date
-              </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {documents?.data?.data?.map((doc) => (
-              <tr key={doc.id}>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm font-medium text-gray-900">{doc.titre}</div>
-                  <div className="text-sm text-gray-500">{doc.nom_original}</div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                    {doc.type}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-gray-900">
-                    {doc.stagiaire?.prenom} {doc.stagiaire?.nom}
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {doc.taille_formatee}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {new Date(doc.created_at).toLocaleDateString('fr-FR')}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button
-                    onClick={() => handleDownload(doc.id, doc.nom_original)}
-                    className="text-indigo-600 hover:text-indigo-900 mr-3"
-                  >
-                    <Download className="h-4 w-4" />
-                  </button>
-                  {(isStagiaire() || isAdmin()) && (
-                    <button
-                      onClick={() => window.confirm(`Supprimer « ${doc.titre} » ?`) && deleteMutation.mutate(doc.id)}
-                      className="text-red-600 hover:text-red-900"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {documents?.data?.data?.length === 0 && (
-          <div className="text-center py-8 text-gray-500">Aucun document</div>
+      <div className="card !p-0 overflow-hidden">
+        {documents?.data?.data?.length === 0 ? (
+          <EmptyState title="Aucun document">{isStagiaire() ? 'Déposez votre premier rapport avec le bouton ci-dessus.' : 'Les documents déposés par les stagiaires apparaîtront ici.'}</EmptyState>
+        ) : (
+          <table className="table">
+            <thead>
+              <tr><th>Titre</th><th>Type</th><th>Stagiaire</th><th>Taille</th><th>Date</th><th className="!text-right">Actions</th></tr>
+            </thead>
+            <tbody>
+              {documents?.data?.data?.map((doc) => (
+                <tr key={doc.id}>
+                  <td data-label="Titre">
+                    <span>
+                      <span className="block font-medium text-ink">{doc.titre}</span>
+                      <span className="block text-slate-500 break-all">{doc.nom_original}</span>
+                    </span>
+                  </td>
+                  <td data-label="Type"><Badge tone="teal">{label(doc.type)}</Badge></td>
+                  <td data-label="Stagiaire">{doc.stagiaire?.prenom} {doc.stagiaire?.nom}</td>
+                  <td data-label="Taille">{doc.taille_formatee}</td>
+                  <td data-label="Date">{new Date(doc.created_at).toLocaleDateString('fr-FR')}</td>
+                  <td data-label="Actions">
+                    <div className="flex flex-wrap justify-end gap-1">
+                      <button className="btn-link" onClick={() => handleDownload(doc.id, doc.nom_original)}><Download className="h-4 w-4" />Télécharger</button>
+                      {(isStagiaire() || isAdmin()) && (
+                        <button className="btn-link btn-link-danger" onClick={() => setRemoving(doc)}><Trash2 className="h-4 w-4" />Supprimer</button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

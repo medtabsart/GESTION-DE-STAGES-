@@ -2,19 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { pfeAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { FormModal, ErrorBox, useSave, useUsers, toDate, toFormData } from '../components/ui'
-
-const badge = {
-  terminee: 'bg-green-100 text-green-800',
-  valide: 'bg-green-100 text-green-800',
-  en_cours: 'bg-blue-100 text-blue-800',
-  en_revision: 'bg-yellow-100 text-yellow-800',
-}
-const Badge = ({ value }) => (
-  <span className={`px-2 py-1 rounded text-xs font-semibold ${badge[value] || 'bg-gray-100 text-gray-800'}`}>
-    {value?.replaceAll('_', ' ')}
-  </span>
-)
+import { FormModal, ErrorBox, useSave, useUsers, toDate, toFormData, PageHeader, Badge, EmptyState, Loading, ConfirmDialog } from '../components/ui'
 
 const infos = [
   ['contexte', 'Contexte'],
@@ -29,6 +17,7 @@ const PfeProject = () => {
   const { isStagiaire, isEncadrant, isAdmin, user } = useAuth()
   const [selectedId, setSelectedId] = useState(null)
   const [modal, setModal] = useState(null) // { type, item }
+  const [removing, setRemoving] = useState(null)
   const stagiaires = useUsers('stagiaire', isAdmin())
 
   const { data: projects, isLoading } = useQuery({
@@ -71,25 +60,22 @@ const PfeProject = () => {
     setModal({ type, item })
   }
 
-  if (isLoading) return <div>Chargement...</div>
+  if (isLoading) return <Loading />
 
   const canCreate = isAdmin() || (isStagiaire() && projects?.length === 0)
   const owns = isStagiaire() && project?.stagiaire_id === user.id
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Projet PFE</h1>
-        <div className="flex gap-2">
-          {!isStagiaire() && projects?.length > 0 && (
-            <select className="input w-72" value={currentId} onChange={(e) => setSelectedId(Number(e.target.value))}>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.stagiaire?.nom_complet} — {p.titre}</option>)}
-            </select>
-          )}
-          {canCreate && <button className="btn btn-primary" onClick={() => open('project')}>Nouveau projet</button>}
-          {project && (owns || isAdmin()) && <button className="btn btn-secondary" onClick={() => open('project', project)}>Modifier</button>}
-        </div>
-      </div>
+      <PageHeader title="Projet PFE">
+        {!isStagiaire() && projects?.length > 0 && (
+          <select aria-label="Choisir un projet" className="input sm:!w-72" value={currentId} onChange={(e) => setSelectedId(Number(e.target.value))}>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.stagiaire?.nom_complet} — {p.titre}</option>)}
+          </select>
+        )}
+        {canCreate && <button className="btn btn-primary" onClick={() => open('project')}>Nouveau projet</button>}
+        {project && (owns || isAdmin()) && <button className="btn btn-secondary" onClick={() => open('project', project)}>Modifier</button>}
+      </PageHeader>
 
       <ErrorBox error={setStatus.error || remove.error} />
 
@@ -154,8 +140,21 @@ const PfeProject = () => {
         />
       )}
 
+      {removing && (
+        <ConfirmDialog
+          title="Supprimer le livrable"
+          message={`Supprimer « ${removing.titre} » ? Cette action est définitive.`}
+          onConfirm={() => remove.mutate(removing.id)}
+          onClose={() => setRemoving(null)}
+        />
+      )}
+
       {!project ? (
-        <div className="card"><p className="text-gray-600">Aucun projet PFE pour le moment.</p></div>
+        <div className="card">
+          <EmptyState title="Aucun projet PFE pour le moment">
+            {isStagiaire() ? 'Cliquez sur « Nouveau projet » pour décrire votre sujet.' : 'Les projets des stagiaires apparaîtront ici.'}
+          </EmptyState>
+        </div>
       ) : (
         <div className="space-y-6">
           <div className="card">
@@ -163,37 +162,45 @@ const PfeProject = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {infos.map(([name, label]) => (
                 <div key={name}>
-                  <p className="text-sm text-gray-500">{label}</p>
+                  <p className="text-sm text-slate-500">{label}</p>
                   {name === 'lien_repo' && project[name] ? (
                     <a href={project[name]} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline break-all">{project[name]}</a>
                   ) : (
-                    <p className="text-gray-900 whitespace-pre-wrap">{project[name] || '-'}</p>
+                    <p className="text-slate-900 whitespace-pre-wrap">{project[name] || '-'}</p>
                   )}
                 </div>
               ))}
             </div>
             <div className="mt-4 pt-4 border-t flex justify-between items-center">
               <Badge value={project.statut_global} />
-              <p className="text-2xl font-bold text-primary-600">{project.avancement}%</p>
+              <div className="flex items-center gap-3 flex-1 max-w-xs ml-4">
+                <div className="h-2.5 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-full bg-primary-500 rounded-full" style={{ width: `${project.avancement}%` }} />
+                </div>
+                <p className="text-xl font-bold text-primary-700">{project.avancement}%</p>
+              </div>
             </div>
           </div>
 
           <div className="card">
             <h3 className="text-lg font-semibold mb-4">Étapes du projet</h3>
             <div className="space-y-3">
-              {project.phases?.map((phase) => (
-                <div key={phase.id} className="flex flex-wrap gap-2 items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900">{phase.intitule}</p>
-                    <p className="text-sm text-gray-500">{phase.description}</p>
-                    {phase.date_limite && <p className="text-xs text-gray-400">Date limite : {new Date(phase.date_limite).toLocaleDateString('fr-FR')}</p>}
+              {project.phases?.map((phase, index) => (
+                <div key={phase.id} className="flex flex-wrap gap-3 items-center justify-between p-3 bg-slate-50 rounded-xl">
+                  <span aria-hidden="true" className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ${phase.statut === 'terminee' ? 'bg-primary-600 text-white' : phase.statut === 'en_cours' ? 'border-2 border-primary-500 text-primary-700 bg-white' : 'bg-slate-200 text-slate-600'}`}>
+                    {index + 1}
+                  </span>
+                  <div className="flex-1 min-w-[12rem]">
+                    <p className="font-medium text-slate-900">{phase.intitule}</p>
+                    <p className="text-sm text-slate-500">{phase.description}</p>
+                    {phase.date_limite && <p className="text-xs text-slate-400">Date limite : {new Date(phase.date_limite).toLocaleDateString('fr-FR')}</p>}
                   </div>
                   <div className="flex items-center space-x-2">
                     {phase.est_en_retard && <span className="text-xs text-red-600 font-medium">En retard</span>}
                     {owns ? (
                       <>
-                        <button className="text-sm text-primary-600" onClick={() => open('phase', phase)}>Dates</button>
-                        <select className="input text-sm w-44" value={phase.statut} onChange={(e) => setStatus.mutate({ id: phase.id, statut: e.target.value })}>
+                        <button className="btn-link" onClick={() => open('phase', phase)}>Dates</button>
+                        <select aria-label={`Statut de ${phase.intitule}`} className="input !w-44" value={phase.statut} onChange={(e) => setStatus.mutate({ id: phase.id, statut: e.target.value })}>
                           <option value="non_commencee">Non commencée</option>
                           <option value="en_cours">En cours</option>
                           <option value="terminee">Terminée</option>
@@ -214,23 +221,23 @@ const PfeProject = () => {
               {owns && <button className="btn btn-primary" onClick={() => open('deliverable')}>Déposer</button>}
             </div>
             <div className="space-y-3">
-              {project.livrables?.length === 0 && <p className="text-gray-500">Aucun livrable déposé</p>}
+              {project.livrables?.length === 0 && <EmptyState title="Aucun livrable déposé">{owns ? 'Déposez un fichier ou un lien avec le bouton « Déposer ».' : null}</EmptyState>}
               {project.livrables?.map((l) => (
-                <div key={l.id} className="flex flex-wrap gap-2 items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div key={l.id} className="flex flex-wrap gap-2 items-center justify-between p-3 bg-slate-50 rounded-lg">
                   <div>
-                    <p className="font-medium text-gray-900">{l.titre}</p>
-                    <p className="text-sm text-gray-500">{l.categorie} · version {l.version}</p>
+                    <p className="font-medium text-slate-900">{l.titre}</p>
+                    <p className="text-sm text-slate-500">{l.categorie} · version {l.version}</p>
                     {l.url && <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-600 hover:underline break-all">{l.url}</a>}
-                    {l.reviews?.[0]?.commentaire && <p className="text-sm text-gray-600 italic">{l.reviews[0].commentaire}</p>}
+                    {l.reviews?.[0]?.commentaire && <p className="text-sm text-slate-600 italic">{l.reviews[0].commentaire}</p>}
                   </div>
                   <div className="flex items-center space-x-3 text-sm">
                     <Badge value={l.statut} />
-                    {l.fichier && <button className="text-primary-600" onClick={() => downloadDeliverable(l)}>Télécharger</button>}
-                    {isEncadrant() && <button className="text-primary-600" onClick={() => open('review', l)}>Évaluer</button>}
+                    {l.fichier && <button className="btn-link" onClick={() => downloadDeliverable(l)}>Télécharger</button>}
+                    {isEncadrant() && <button className="btn-link" onClick={() => open('review', l)}>Évaluer</button>}
                     {owns && (
                       <>
-                        <button className="text-primary-600" onClick={() => open('deliverable', l)}>Nouvelle version</button>
-                        <button className="text-red-600" onClick={() => window.confirm('Supprimer ce livrable ?') && remove.mutate(l.id)}>Supprimer</button>
+                        <button className="btn-link" onClick={() => open('deliverable', l)}>Nouvelle version</button>
+                        <button className="btn-link btn-link-danger" onClick={() => setRemoving(l)}>Supprimer</button>
                       </>
                     )}
                   </div>

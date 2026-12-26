@@ -3,11 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { assignmentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { FormModal, ErrorBox, useSave, useUsers, toDate } from '../components/ui'
+import { FormModal, ErrorBox, useSave, useUsers, toDate, PageHeader, Badge, EmptyState, Loading, ConfirmDialog } from '../components/ui'
 
 const Assignments = () => {
   const { isAdmin } = useAuth()
   const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState(null)
   const stagiaires = useUsers('stagiaire', isAdmin())
   const encadrants = useUsers('encadrant', isAdmin())
 
@@ -21,20 +22,19 @@ const Assignments = () => {
   const remove = useSave(assignmentAPI.delete, ['assignments', 'dashboard'])
 
   if (!isAdmin()) return <div>Accès non autorisé</div>
-  if (isLoading) return <div>Chargement...</div>
+  if (isLoading) return <Loading />
 
   const rows = data?.data?.data || []
   const date = (d) => (d ? new Date(toDate(d)).toLocaleDateString('fr-FR') : '—')
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Gestion des affectations</h1>
-        <button className="btn btn-primary flex items-center" onClick={() => { create.reset(); setAdding(true) }}>
-          <Plus className="h-4 w-4 mr-2" />
+      <PageHeader title="Affectations" subtitle="Quel encadrant suit quel stagiaire">
+        <button className="btn btn-primary" onClick={() => { create.reset(); setAdding(true) }}>
+          <Plus className="h-4 w-4" />
           Nouvelle affectation
         </button>
-      </div>
+      </PageHeader>
 
       <ErrorBox error={remove.error} />
 
@@ -53,30 +53,34 @@ const Assignments = () => {
         />
       )}
 
-      <div className="card overflow-x-auto">
+      {removing && (
+        <ConfirmDialog
+          title="Retirer l'affectation"
+          message={`Retirer ${removing.stagiaire?.nom_complet} de ${removing.encadrant?.nom_complet} ?`}
+          action="Retirer"
+          onConfirm={() => remove.mutate(removing.id)}
+          onClose={() => setRemoving(null)}
+        />
+      )}
+
+      <div className="card !p-0 overflow-hidden">
         {rows.length === 0 ? (
-          <p className="text-gray-500">Aucune affectation pour le moment.</p>
+          <EmptyState title="Aucune affectation pour le moment">Cliquez sur « Nouvelle affectation » pour commencer.</EmptyState>
         ) : (
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
+          <table className="table">
             <thead>
-              <tr className="text-left text-xs uppercase text-gray-500">
-                {['Stagiaire', 'Encadrant', 'Début', 'Fin', 'État', ''].map((h) => <th key={h} className="px-4 py-2">{h}</th>)}
-              </tr>
+              <tr>{['Stagiaire', 'Encadrant', 'Début', 'Fin', 'État', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {rows.map((a) => (
                 <tr key={a.id}>
-                  <td className="px-4 py-3">{a.stagiaire?.nom_complet}</td>
-                  <td className="px-4 py-3">{a.encadrant?.nom_complet}</td>
-                  <td className="px-4 py-3">{date(a.date_debut)}</td>
-                  <td className="px-4 py-3">{date(a.date_fin)}</td>
-                  <td className="px-4 py-3">{a.actif ? 'Active' : 'Terminée'}</td>
-                  <td className="px-4 py-3 text-right">
-                    {a.actif && (
-                      <button className="text-red-600" onClick={() => window.confirm('Retirer cette affectation ?') && remove.mutate(a.id)}>
-                        Retirer
-                      </button>
-                    )}
+                  <td data-label="Stagiaire">{a.stagiaire?.nom_complet}</td>
+                  <td data-label="Encadrant">{a.encadrant?.nom_complet}</td>
+                  <td data-label="Début">{date(a.date_debut)}</td>
+                  <td data-label="Fin">{date(a.date_fin)}</td>
+                  <td data-label="État"><Badge tone={a.actif ? 'green' : 'gray'}>{a.actif ? 'Active' : 'Terminée'}</Badge></td>
+                  <td data-label="Actions">
+                    {a.actif ? <button className="btn-link btn-link-danger" onClick={() => setRemoving(a)}>Retirer</button> : '—'}
                   </td>
                 </tr>
               ))}
