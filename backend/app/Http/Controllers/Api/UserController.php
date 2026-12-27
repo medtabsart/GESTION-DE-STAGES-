@@ -75,6 +75,9 @@ class UserController extends Controller
      */
     public function import(Request $request)
     {
+        // le hachage de 100 mots de passe peut dépasser les 30 s par défaut de PHP
+        set_time_limit(180);
+
         $auteur = $request->user();
         $roles = $auteur->estAdmin() ? 'admin,encadrant,stagiaire' : 'stagiaire';
 
