@@ -70,6 +70,7 @@ class ParcoursTest extends TestCase
         $this->getJson('/api/statistics')->assertOk();
         $this->getJson('/api/stages?statut=')->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/my-interns')->assertOk()->assertJsonCount(1);
+        $this->getJson("/api/my-interns/$stg")->assertOk()->assertJsonCount(1, 'stages');
         $this->getJson('/api/documents')->assertOk()->assertJsonCount(1, 'data');
         $this->get("/api/documents/$doc/download")->assertOk();
         $this->postJson("/api/pfe-deliverables/$livrable/review", ['decision' => 'valide'])->assertCreated();

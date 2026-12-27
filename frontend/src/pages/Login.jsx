@@ -23,7 +23,11 @@ const Login = () => {
       await login(email, password)
       navigate('/dashboard')
     } catch (err) {
-      setError(err.response?.data?.message || 'Erreur de connexion')
+      setError(
+        err.response
+          ? err.response.data?.message || `Erreur du serveur (code ${err.response.status}).`
+          : 'Serveur injoignable. Vérifiez que le backend est démarré (php artisan serve).',
+      )
     } finally {
       setLoading(false)
     }

@@ -51,6 +51,11 @@ class User extends Authenticatable
         return $this->hasMany(Stage::class, 'encadrant_id');
     }
 
+    public function stages()
+    {
+        return $this->stagesEnTantQueStagiaire();
+    }
+
     // Relations d'affectation
     public function affectationsEnTantQueEncadrant()
     {
