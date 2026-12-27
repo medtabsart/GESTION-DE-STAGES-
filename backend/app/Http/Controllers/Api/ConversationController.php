@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\User;
+use App\Services\Annonces;
 use Illuminate\Http\Request;
 
 class ConversationController extends Controller
@@ -89,7 +90,7 @@ class ConversationController extends Controller
         ]);
 
         $user = $request->user();
-        $stagiaires = $user->stagiairesActifs;
+        $stagiaires = $user->stagiairesActifs()->where('users.actif', true)->get();
 
         if ($stagiaires->isEmpty()) {
             return response()->json(['message' => 'Aucun stagiaire affecté.'], 400);
@@ -119,6 +120,8 @@ class ConversationController extends Controller
         ]);
 
         $conversation->update(['dernier_message_at' => now()]);
+
+        Annonces::diffuser($user, $stagiaires, $request->contenu, $conversation->id);
 
         return response()->json($conversation->load(['participants', 'messages']), 201);
     }

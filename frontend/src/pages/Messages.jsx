@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Send, Plus, Megaphone, ArrowLeft } from 'lucide-react'
 import { conversationAPI, assignmentAPI } from '../services/api'
@@ -9,7 +10,9 @@ const Messages = () => {
   const { user, isEncadrant, isStagiaire } = useAuth()
   const allowed = isEncadrant() || isStagiaire()
   const queryClient = useQueryClient()
-  const [selected, setSelected] = useState(null)
+  const [params] = useSearchParams()
+  const [selected, setSelected] = useState(Number(params.get('c')) || null)
+  useEffect(() => { if (params.get('c')) setSelected(Number(params.get('c'))) }, [params])
   const [text, setText] = useState('')
   const [modal, setModal] = useState(null) // 'conversation' | 'announcement'
 
@@ -66,8 +69,12 @@ const Messages = () => {
 
   const current = conversations?.find((c) => c.id === selected)
   const canReply = current && (current.type === 'privee' || current.cree_par === user.id)
-  const title = (c) =>
-    `${c.type === 'annonce' ? 'Annonce : ' : ''}${c.participants?.filter((p) => p.id !== user.id).map((p) => p.nom_complet).join(', ')}`
+  const title = (c) => {
+    const others = c.participants?.filter((p) => p.id !== user.id) || []
+    if (c.type !== 'annonce') return others.map((p) => p.nom_complet).join(', ')
+    if (c.cree_par !== user.id) return `Annonce de ${others.find((p) => p.id === c.cree_par)?.nom_complet || 'l\'encadrant'}`
+    return `Annonce à ${others.length} stagiaire(s)`
+  }
 
   return (
     <div>
