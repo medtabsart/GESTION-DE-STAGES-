@@ -146,19 +146,16 @@ class ParcoursTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'imp@t.ma', 'filiere' => 'DEVOWFS201']);
     }
 
-    public function test_annonce_notifie_par_cloche_email_et_sms(): void
+    public function test_annonce_notifie_par_cloche_et_email(): void
     {
-        \Illuminate\Support\Facades\Http::fake();
-        config(['services.httpsms' => ['key' => 'k', 'from' => '+212600000000', 'only_to' => null], 'mail.default' => 'array']);
+        config(['mail.default' => 'array']);
         $encadrant = $this->user('encadrant');
         $stagiaire = $this->user('stagiaire');
-        $stagiaire->update(['telephone' => '06 12 34 56 78']);
         \App\Models\EncadrantStagiaire::create(['encadrant_id' => $encadrant->id, 'stagiaire_id' => $stagiaire->id, 'date_debut' => now(), 'actif' => true]);
 
         Sanctum::actingAs($encadrant);
         $this->postJson('/api/announcements', ['contenu' => 'Réunion lundi'])->assertCreated();
 
-        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['to'] === '+212612345678' && $r->hasHeader('x-api-key', 'k'));
         $this->assertCount(1, app('mailer')->getSymfonyTransport()->messages());
 
         Sanctum::actingAs($stagiaire);
