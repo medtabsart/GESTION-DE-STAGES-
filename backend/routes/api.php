@@ -27,6 +27,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::put('/profile/password', [AuthController::class, 'updatePassword']);
 
+    Route::post('/users/import', [UserController::class, 'import'])->middleware('role:admin,encadrant');
+
     Route::middleware('role:admin')->group(function () {
         Route::apiResource('users', UserController::class);
         Route::patch('/users/{user}/status', [UserController::class, 'updateStatus']);

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import ImportUsers from '../components/ImportUsers'
 import { Plus, Edit, Trash2 } from 'lucide-react'
 import { FormModal, ErrorBox, useSave, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink } from '../components/ui'
 
@@ -51,6 +52,7 @@ const Users = () => {
   return (
     <div>
       <PageHeader title="Utilisateurs" subtitle="Administrateurs, encadrants et stagiaires">
+        <ImportUsers />
         <button className="btn btn-primary" onClick={() => open({})}>
           <Plus className="h-4 w-4" />
           Nouvel utilisateur

@@ -84,7 +84,7 @@ const SupervisorView = ({ data }) => {
   return (
     <div className="space-y-5">
       <Grid>
-        <StatCard title="Mes stagiaires" value={data.nombre_stagiaires} icon={Users} to="/stages" action="Voir leurs stages" />
+        <StatCard title="Mes stagiaires" value={data.nombre_stagiaires} icon={Users} to="/my-interns" action="Voir la liste" />
         <StatCard title="Messages non lus" value={data.messages_non_lus} icon={MessageSquare} to="/messages" action="Ouvrir la messagerie" alert />
         <StatCard title="Stages à surveiller" value={watch.length} icon={AlertTriangle} to="/stages" action="Voir les stages" alert />
       </Grid>

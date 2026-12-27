@@ -3,6 +3,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import MyInterns from './pages/MyInterns'
 import Login from './pages/Login'
 import { ForgotPassword, ResetPassword } from './pages/Password'
 import Dashboard from './pages/Dashboard'
@@ -38,6 +39,7 @@ function App() {
             <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/users" element={<Users />} />
+              <Route path="/my-interns" element={<MyInterns />} />
               <Route path="/stages" element={<Stages />} />
               <Route path="/assignments" element={<Assignments />} />
               <Route path="/messages" element={<Messages />} />

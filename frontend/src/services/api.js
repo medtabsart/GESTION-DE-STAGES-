@@ -44,6 +44,7 @@ export const userAPI = {
   getAll: (params) => api.get('/users', { params }),
   get: (id) => api.get(`/users/${id}`),
   create: (data) => api.post('/users', data),
+  import: (users) => api.post('/users/import', { users }),
   update: (id, data) => api.put(`/users/${id}`, data),
   delete: (id) => api.delete(`/users/${id}`),
   updateStatus: (id, actif) => api.patch(`/users/${id}/status`, { actif }),

@@ -92,6 +92,26 @@ class ParcoursTest extends TestCase
         $this->postJson('/api/pfe-deliverables', ['projet_id' => $projet['id'], 'titre' => 'x', 'categorie' => 'x', 'url' => 'https://example.com'])->assertForbidden();
     }
 
+    public function test_import_excel(): void
+    {
+        $encadrant = $this->user('encadrant');
+        $ligne = ['prenom' => 'Omar', 'nom' => 'Test', 'email' => 'Omar@Test.ma'];
+
+        Sanctum::actingAs($this->user('stagiaire'));
+        $this->postJson('/api/users/import', ['users' => [$ligne]])->assertForbidden();
+
+        Sanctum::actingAs($encadrant);
+        $this->postJson('/api/users/import', ['users' => [$ligne + ['role' => 'admin']]])->assertStatus(422);
+        // une ligne fausse : rien n'est créé
+        $this->postJson('/api/users/import', ['users' => [$ligne, ['prenom' => 'x', 'nom' => 'y', 'email' => 'faux']]])->assertStatus(422);
+        $this->assertDatabaseMissing('users', ['email' => 'omar@test.ma']);
+
+        $mdp = $this->postJson('/api/users/import', ['users' => [$ligne]])->assertCreated()->json('users.0.password');
+        $this->assertEquals(10, strlen($mdp));
+        $this->getJson('/api/my-interns')->assertOk()->assertJsonCount(1);
+        $this->postJson('/api/users/import', ['users' => [$ligne]])->assertStatus(422);
+    }
+
     public function test_mot_de_passe_oublie(): void
     {
         $user = $this->user('stagiaire');
