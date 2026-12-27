@@ -56,6 +56,12 @@ class User extends Authenticatable
         return $this->stagesEnTantQueStagiaire();
     }
 
+    // Filières confiées à un encadrant
+    public function filieres()
+    {
+        return $this->hasMany(FiliereEncadrant::class, 'encadrant_id');
+    }
+
     // Relations d'affectation
     public function affectationsEnTantQueEncadrant()
     {

@@ -113,6 +113,39 @@ class ParcoursTest extends TestCase
         $this->postJson('/api/users/import', ['users' => [$ligne]])->assertStatus(422);
     }
 
+    public function test_affectation_par_filiere(): void
+    {
+        $admin = $this->user('admin');
+        $a = $this->user('encadrant');
+        $b = $this->user('encadrant');
+        $base = ['nom' => 'N', 'prenom' => 'P', 'password' => 'password123'];
+        $encadrantDe = fn (int $id) => \App\Models\EncadrantStagiaire::where('stagiaire_id', $id)->where('actif', true)->pluck('encadrant_id')->all();
+
+        Sanctum::actingAs($admin);
+        // stagiaire créé avant que la filière soit confiée
+        $tot = $this->postJson('/api/users', $base + ['email' => 'tot@t.ma', 'role' => 'stagiaire', 'filiere' => 'devowfs 202'])->assertCreated()->json('id');
+        $this->assertEquals([], $encadrantDe($tot));
+        $this->putJson("/api/users/{$a->id}", ['filieres_encadrees' => 'DEVOWFS202'])->assertOk();
+        $this->assertEquals([$a->id], $encadrantDe($tot));
+        // stagiaire créé après
+        $tard = $this->postJson('/api/users', $base + ['email' => 'tard@t.ma', 'role' => 'stagiaire', 'filiere' => 'DEVOWFS202'])->json('id');
+        $this->assertEquals([$a->id], $encadrantDe($tard));
+        // une filière n'a qu'un encadrant
+        $this->putJson("/api/users/{$b->id}", ['filieres_encadrees' => 'DEVOWFS202, DEVOWFS201'])->assertStatus(422);
+        $this->putJson("/api/users/{$b->id}", ['filieres_encadrees' => 'DEVOWFS201'])->assertOk();
+        $this->putJson("/api/users/$tard", ['filiere' => 'DEVOWFS201'])->assertOk();
+        $this->assertEquals([$b->id], $encadrantDe($tard));
+        $this->putJson("/api/users/{$a->id}", ['filieres_encadrees' => null])->assertOk();
+        $this->assertEquals([], $encadrantDe($tot));
+
+        // un encadrant n'importe que dans ses filières
+        Sanctum::actingAs($b);
+        $ligne = ['prenom' => 'I', 'nom' => 'J', 'email' => 'imp@t.ma'];
+        $this->postJson('/api/users/import', ['users' => [$ligne + ['filiere' => 'AUTRE1']]])->assertStatus(422);
+        $this->postJson('/api/users/import', ['users' => [$ligne]])->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => 'imp@t.ma', 'filiere' => 'DEVOWFS201']);
+    }
+
     public function test_mot_de_passe_oublie(): void
     {
         $user = $this->user('stagiaire');

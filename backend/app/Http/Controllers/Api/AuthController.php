@@ -61,7 +61,6 @@ class AuthController extends Controller
             'prenom' => 'sometimes|required|string|max:255',
             'telephone' => 'sometimes|nullable|string|max:20',
             'etablissement' => 'sometimes|nullable|string|max:255',
-            'filiere' => 'sometimes|nullable|string|max:255',
             'fonction' => 'sometimes|nullable|string|max:255',
             'service' => 'sometimes|nullable|string|max:255',
             'github_url' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:#^https://github\.com/[A-Za-z0-9-]+/?$#'],
@@ -71,7 +70,7 @@ class AuthController extends Controller
 
         $user->update($request->only([
             'nom', 'prenom', 'telephone', 
-            'etablissement', 'filiere', 
+            'etablissement',
             'fonction', 'service', 'github_url',
         ]));
 

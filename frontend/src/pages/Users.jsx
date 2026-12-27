@@ -64,7 +64,7 @@ const Users = () => {
       {editing && (
         <FormModal
           title={editing.id ? "Modifier l'utilisateur" : 'Nouvel utilisateur'}
-          initial={editing}
+          initial={{ ...editing, filieres_encadrees: editing.filieres?.map((f) => f.filiere).join(', ') }}
           mutation={save}
           onSubmit={(values) => save.mutate(values)}
           onClose={() => setEditing(null)}
@@ -80,7 +80,8 @@ const Users = () => {
             ] },
             { name: 'telephone', label: 'Téléphone' },
             { name: 'etablissement', label: 'Établissement', showIf: (v) => v.role === 'stagiaire' },
-            { name: 'filiere', label: 'Filière', showIf: (v) => v.role === 'stagiaire' },
+            { name: 'filiere', label: 'Filière (ex : DEVOWFS202)', showIf: (v) => v.role === 'stagiaire' },
+            { name: 'filieres_encadrees', label: 'Filières encadrées, séparées par des virgules (ex : DEVOWFS201, DEVOWFS202)', showIf: (v) => v.role === 'encadrant' },
             { name: 'fonction', label: 'Fonction', showIf: (v) => v.role === 'encadrant' },
             { name: 'service', label: 'Service', showIf: (v) => v.role === 'encadrant' },
           ]}
@@ -130,7 +131,14 @@ const Users = () => {
                       <GithubLink url={user.github_url} />
                     </span>
                   </td>
-                  <td data-label="Rôle"><Badge value={user.role} /></td>
+                  <td data-label="Rôle">
+                    <span>
+                      <Badge value={user.role} />
+                      {(user.role === 'stagiaire' ? user.filiere : user.filieres?.map((f) => f.filiere).join(', ')) && (
+                        <span className="block mt-1 text-xs text-slate-500">{user.role === 'stagiaire' ? user.filiere : user.filieres.map((f) => f.filiere).join(', ')}</span>
+                      )}
+                    </span>
+                  </td>
                   <td data-label="Statut"><Badge tone={user.actif ? 'green' : 'red'}>{user.actif ? 'Actif' : 'Inactif'}</Badge></td>
                   <td data-label="Actions">
                     <div className="flex flex-wrap justify-end gap-1">

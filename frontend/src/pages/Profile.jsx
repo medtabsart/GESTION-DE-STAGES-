@@ -11,7 +11,6 @@ const Profile = () => {
     prenom: user?.prenom || '',
     telephone: user?.telephone || '',
     etablissement: user?.etablissement || '',
-    filiere: user?.filiere || '',
     fonction: user?.fonction || '',
     service: user?.service || '',
     ...(user?.role === 'stagiaire' && { github_url: user?.github_url || '' }),
@@ -107,12 +106,8 @@ const Profile = () => {
                 <label className="label mb-1">
                   Filière
                 </label>
-                <input
-                  type="text"
-                  className="input"
-                  value={formData.filiere}
-                  onChange={(e) => setFormData({ ...formData, filiere: e.target.value })}
-                />
+                <input type="text" className="input" value={user?.filiere || ''} disabled />
+                <span className="block mt-1 text-xs text-slate-500">Modifiable par l'administration uniquement.</span>
               </div>
             </div>
           )}

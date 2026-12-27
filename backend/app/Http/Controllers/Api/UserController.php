@@ -5,17 +5,19 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\EncadrantStagiaire;
 use App\Models\User;
+use App\Services\Filieres;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::query();
+        $query = User::query()->with('filieres');
 
         if ($request->filled('role')) {
             $query->where('role', $request->role);
@@ -50,21 +52,31 @@ class UserController extends Controller
             'filiere' => 'nullable|string|max:255',
             'fonction' => 'nullable|string|max:255',
             'service' => 'nullable|string|max:255',
+            'filieres_encadrees' => 'nullable|string|max:500',
         ]);
 
-        $user = User::create([
-            'nom' => $request->nom,
-            'prenom' => $request->prenom,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'telephone' => $request->telephone,
-            'role' => $request->role,
-            'etablissement' => $request->etablissement,
-            'filiere' => $request->filiere,
-            'fonction' => $request->fonction,
-            'service' => $request->service,
-            'actif' => true,
-        ]);
+        $user = DB::transaction(function () use ($request) {
+            $user = User::create([
+                'nom' => $request->nom,
+                'prenom' => $request->prenom,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'telephone' => $request->telephone,
+                'role' => $request->role,
+                'etablissement' => $request->etablissement,
+                'filiere' => $request->filiere,
+                'fonction' => $request->fonction,
+                'service' => $request->service,
+                'actif' => true,
+            ]);
+
+            if ($user->role === 'encadrant') {
+                Filieres::definir($user, Filieres::liste($request->filieres_encadrees));
+            }
+            Filieres::affecter($user);
+
+            return $user;
+        });
 
         return response()->json($user, 201);
     }
@@ -106,7 +118,7 @@ class UserController extends Controller
             'users.*.password' => 'nullable|string|min:8',
             'users.*.telephone' => 'nullable|string|max:20',
             'users.*.etablissement' => 'nullable|string|max:255',
-            'users.*.filiere' => 'nullable|string|max:255',
+            'users.*.filiere' => 'nullable|string|max:500',
             'users.*.fonction' => 'nullable|string|max:255',
             'users.*.service' => 'nullable|string|max:255',
         ], [
@@ -121,7 +133,15 @@ class UserController extends Controller
             'max.string' => ':attribute : texte trop long.',
         ], $lignes)->validate();
 
-        $crees = DB::transaction(fn () => collect($rows)->map(function ($row) use ($auteur) {
+        if ($auteur->estEncadrant()) {
+            $rows = $this->limiterAuxFilieres($rows, $auteur);
+        }
+
+        $encadrants = [];
+        $stagiaires = [];
+
+        $crees = DB::transaction(function () use ($rows, $auteur, &$encadrants, &$stagiaires) {
+            $crees = collect($rows)->map(function ($row) use ($auteur, &$encadrants, &$stagiaires) {
             $genere = empty($row['password']) ? Str::random(10) : null;
 
             $user = User::create([
@@ -132,7 +152,8 @@ class UserController extends Controller
                 'role' => $row['role'],
                 'telephone' => ($row['telephone'] ?? '') ?: null,
                 'etablissement' => ($row['etablissement'] ?? '') ?: null,
-                'filiere' => ($row['filiere'] ?? '') ?: null,
+                // pour un encadrant, la colonne liste les filières qu'il encadre
+                'filiere' => $row['role'] === 'encadrant' ? null : (($row['filiere'] ?? '') ?: null),
                 'fonction' => ($row['fonction'] ?? '') ?: null,
                 'service' => ($row['service'] ?? '') ?: null,
                 'actif' => true,
@@ -147,11 +168,51 @@ class UserController extends Controller
                 ]);
             }
 
+            if ($user->role === 'encadrant') {
+                $encadrants[] = [$user, Filieres::liste($row['filiere'] ?? '')];
+            } else {
+                $stagiaires[] = $user;
+            }
+
             // le mot de passe n'est renvoyé que s'il a été généré ici
             return [...$user->only('prenom', 'nom', 'email', 'role'), 'password' => $genere];
-        }));
+            });
+
+            foreach ($encadrants as [$encadrant, $codes]) {
+                Filieres::definir($encadrant, $codes);
+            }
+            foreach ($stagiaires as $stagiaire) {
+                Filieres::affecter($stagiaire);
+            }
+
+            return $crees;
+        });
 
         return response()->json(['users' => $crees], 201);
+    }
+
+    // Un encadrant n'importe que dans ses filières, et jamais dans celles d'un collègue
+    private function limiterAuxFilieres(array $rows, User $encadrant): array
+    {
+        $miennes = $encadrant->filieres()->pluck('filiere')->all();
+
+        foreach ($rows as $i => $row) {
+            $code = Filieres::code($row['filiere'] ?? '');
+
+            if ($code === '' && count($miennes) === 1) {
+                $code = $rows[$i]['filiere'] = $miennes[0];
+            }
+
+            $autre = Filieres::encadrantDe($code);
+            if (($miennes && !in_array($code, $miennes)) || ($autre && $autre !== $encadrant->id)) {
+                $numero = $row['ligne'] ?? $i + 2;
+                throw ValidationException::withMessages([
+                    'filiere' => "filiere (ligne $numero) : indiquez une de vos filières" . ($miennes ? ' (' . implode(', ', $miennes) . ').' : '.'),
+                ]);
+            }
+        }
+
+        return $rows;
     }
 
     public function show(User $user)
@@ -174,13 +235,28 @@ class UserController extends Controller
             'filiere' => 'nullable|string|max:255',
             'fonction' => 'nullable|string|max:255',
             'service' => 'nullable|string|max:255',
+            'filieres_encadrees' => 'nullable|string|max:500',
         ]);
 
-        $user->update($request->only([
-            'nom', 'prenom', 'email', 'telephone',
-            'role', 'etablissement', 'filiere',
-            'fonction', 'service'
-        ]));
+        DB::transaction(function () use ($request, $user) {
+            $ancienne = (string) $user->filiere;
+
+            $user->update($request->only([
+                'nom', 'prenom', 'email', 'telephone',
+                'role', 'etablissement', 'filiere',
+                'fonction', 'service'
+            ]));
+
+            if ($user->role !== 'encadrant') {
+                Filieres::definir($user, []);
+            } elseif ($request->has('filieres_encadrees')) {
+                Filieres::definir($user, Filieres::liste($request->filieres_encadrees));
+            }
+
+            if ($user->wasChanged(['filiere', 'role'])) {
+                Filieres::affecter($user, $ancienne);
+            }
+        });
 
         return response()->json($user);
     }

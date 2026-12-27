@@ -91,7 +91,7 @@ const ImportUsers = () => {
               <p>
                 Remplissez le modèle, une personne par ligne (100 au maximum).
                 Sans mot de passe, un mot de passe est généré automatiquement.
-                {isAdmin() ? ' Rôle : admin, encadrant ou stagiaire (stagiaire par défaut).' : ' Les stagiaires vous seront affectés.'}
+                {isAdmin() ? ' Rôle : admin, encadrant ou stagiaire (stagiaire par défaut). Colonne filiere : la filière du stagiaire, ou les filières de l’encadrant séparées par des virgules.' : ' Les stagiaires vous seront affectés ; la filière doit être l’une des vôtres.'}
               </p>
               <a className="btn-link -ml-2" href={isAdmin() ? '/modele-utilisateurs.xlsx' : '/modele-stagiaires.xlsx'} download>
                 <Download className="h-4 w-4" />Télécharger le modèle
