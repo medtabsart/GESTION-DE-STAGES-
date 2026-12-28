@@ -40,8 +40,8 @@ const Login = () => {
         <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-1/3 max-w-md rounded-full bg-primary-100/60 blur-3xl" />
         <div className="relative max-w-sm mx-auto bg-surface rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6">
           <h1 className="text-center text-lg font-medium border-b border-slate-200 pb-5">Se connecter</h1>
-          {params.get('mdp') === 'ok' && <p role="status" className="mt-4 rounded-xl bg-green-500/10 border border-green-500/40 text-green-300 text-sm px-4 py-2">Mot de passe modifié. Reconnectez-vous.</p>}
-          {error && <p role="alert" className="mt-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-300 text-sm px-4 py-2">{error}</p>}
+          {params.get('mdp') === 'ok' && <p role="status" className="mt-4 rounded-xl bg-green-500/10 border border-green-500/40 text-green-800 dark:text-green-300 text-sm px-4 py-2">Mot de passe modifié. Reconnectez-vous.</p>}
+          {error && <p role="alert" className="mt-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-800 dark:text-red-300 text-sm px-4 py-2">{error}</p>}
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <label className="label">
               Email

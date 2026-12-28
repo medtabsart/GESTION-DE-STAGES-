@@ -5,6 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gestion de Stages</title>
+    <script>
+      // thème choisi par l'utilisateur, sombre par défaut
+      var theme = 'dark'
+      try { theme = localStorage.getItem('theme') || 'dark' } catch (e) {}
+      if (theme === 'dark') document.documentElement.classList.add('dark')
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import Brand from './Brand'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { to: '/#stagiaire', title: 'Stagiaire', sub: 'suivre mon stage' },
@@ -17,7 +18,8 @@ const PublicLayout = ({ children }) => {
     <div className="min-h-screen flex flex-col circuit-bg">
       <header className="relative">
         <Brand />
-        <div className="bg-charcoal h-[4.5rem] flex items-center justify-end px-4 lg:px-12">
+        <div className="bg-charcoal h-[4.5rem] flex items-center justify-end gap-3 px-4 lg:px-12">
+          <ThemeToggle />
           <Link to={target} className="flex items-center gap-3 bg-surface text-ink text-sm font-semibold rounded-full px-5 py-3 hover:bg-primary-50">
             <UserRound className="h-5 w-5" aria-hidden="true" />
             {user ? 'Mon espace' : 'Me connecter'}

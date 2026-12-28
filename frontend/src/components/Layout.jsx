@@ -4,6 +4,7 @@ import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { label } from './ui'
 import Brand from './Brand'
+import ThemeToggle from './ThemeToggle'
 import Notifications from './Notifications'
 
 const Layout = () => {
@@ -38,6 +39,7 @@ const Layout = () => {
             <span className="hidden md:block font-normal text-slate-500">· {label(user?.role)}</span>
             <span className="sr-only sm:hidden">Mon profil</span>
           </Link>
+          <ThemeToggle />
           <Notifications />
           <button onClick={logout} className="flex items-center gap-2 text-white text-sm p-2 rounded-full hover:bg-white/10" aria-label="Déconnexion" title="Déconnexion">
             <LogOut className="h-5 w-5" />

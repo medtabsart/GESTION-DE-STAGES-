@@ -27,7 +27,7 @@ export const ForgotPassword = () => {
     <Card title="Mot de passe oublié">
       <ErrorBox error={send.error} />
       {send.isSuccess ? (
-        <p className="text-green-300 text-center">{send.data.data.message}</p>
+        <p className="text-green-800 dark:text-green-300 text-center">{send.data.data.message}</p>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
           <label className="label">Email<input className="input mt-1" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -50,7 +50,7 @@ export const ResetPassword = () => {
     <Card title="Nouveau mot de passe">
       <ErrorBox error={reset.error} />
       {reset.isSuccess ? (
-        <p className="text-green-300 text-center">{reset.data.data.message}</p>
+        <p className="text-green-800 dark:text-green-300 text-center">{reset.data.data.message}</p>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); reset.mutate() }}>
           <label className="label">Nouveau mot de passe (8 caractères min.)<input className="input mt-1" type="password" required minLength="8" value={password} onChange={(e) => setPassword(e.target.value)} /></label>

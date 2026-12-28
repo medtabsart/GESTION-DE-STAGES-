@@ -33,25 +33,25 @@ const HeroArt = () => (
   <svg viewBox="0 0 700 520" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" className="hidden md:block absolute right-0 top-0 h-full w-[60%]">
     <defs>
       <linearGradient id="trace" x1="0" x2="1" gradientUnits="objectBoundingBox">
-        <stop offset="0" stopColor="#1667e0" stopOpacity="0.15" />
-        <stop offset="1" stopColor="#4db2ff" />
+        <stop offset="0" style={{ stopColor: 'rgb(var(--primary-600))' }} stopOpacity="0.2" />
+        <stop offset="1" style={{ stopColor: 'rgb(var(--primary-500))' }} />
       </linearGradient>
       <radialGradient id="halo">
-        <stop offset="0" stopColor="#2b9dff" stopOpacity="0.55" />
-        <stop offset="1" stopColor="#2b9dff" stopOpacity="0" />
+        <stop offset="0" style={{ stopColor: 'rgb(var(--primary-500))' }} stopOpacity="0.4" />
+        <stop offset="1" style={{ stopColor: 'rgb(var(--primary-500))' }} stopOpacity="0" />
       </radialGradient>
     </defs>
     <circle cx="520" cy="200" r="190" fill="url(#halo)" />
     <g fill="none" strokeWidth="1.6">
       {traces.map((d) => <path key={d} d={d} stroke="url(#trace)" />)}
-      {traces.filter((_, i) => i % 3 === 0).map((d, i) => <path key={d} d={d} stroke="#cfeaff" strokeWidth="3" strokeLinecap="round" className="trace-flow" style={{ animationDelay: `${i * -0.45}s` }} />)}
+      {traces.filter((_, i) => i % 3 === 0).map((d, i) => <path key={d} d={d} strokeWidth="3" strokeLinecap="round" className="trace-flow stroke-primary-400 dark:stroke-primary-800" style={{ animationDelay: `${i * -0.45}s` }} />)}
     </g>
-    <g fill="#7cc4ff">
+    <g className="fill-primary-500 dark:fill-primary-700">
       {nodes.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}
     </g>
-    <circle cx="525" cy="200" r="78" fill="#0a1530" stroke="#2b9dff" strokeWidth="3" />
-    <circle cx="525" cy="200" r="100" fill="none" stroke="#2b9dff" strokeOpacity="0.45" strokeDasharray="4 10" />
-    <g fill="none" stroke="#e3f2ff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="525" cy="200" r="78" className="fill-surface stroke-primary-500" strokeWidth="3" />
+    <circle cx="525" cy="200" r="100" fill="none" className="stroke-primary-500" strokeOpacity="0.45" strokeDasharray="4 10" />
+    <g fill="none" className="stroke-ink" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M475 188l50-25 50 25-50 25Z" />
       <path d="M496 202v28c16 15 42 15 58 0v-28M575 190v34" />
     </g>

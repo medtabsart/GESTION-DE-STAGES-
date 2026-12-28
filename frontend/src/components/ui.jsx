@@ -33,7 +33,7 @@ export const useUsers = (role, enabled = true) => {
 }
 
 export const ErrorBox = ({ error }) =>
-  error ? <div role="alert" className="bg-red-500/10 border border-red-500/40 text-red-300 rounded-xl px-4 py-2 mb-3 text-sm">{errorText(error)}</div> : null
+  error ? <div role="alert" className="bg-red-500/10 border border-red-500/40 text-red-800 dark:text-red-300 rounded-xl px-4 py-2 mb-3 text-sm">{errorText(error)}</div> : null
 
 export const LABELS = {
   admin: 'Administrateur', encadrant: 'Encadrant', stagiaire: 'Stagiaire',
@@ -45,8 +45,8 @@ export const LABELS = {
 export const label = (value) => LABELS[value] || value?.replaceAll('_', ' ') || '—'
 
 const tones = {
-  green: 'bg-green-500/10 text-green-300', teal: 'bg-primary-100 text-primary-800', amber: 'bg-amber-500/15 text-amber-300',
-  red: 'bg-red-500/10 text-red-300', gray: 'bg-slate-100 text-slate-700',
+  green: 'bg-green-500/10 text-green-800 dark:text-green-300', teal: 'bg-primary-100 text-primary-800', amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+  red: 'bg-red-500/10 text-red-800 dark:text-red-300', gray: 'bg-slate-100 text-slate-700',
 }
 const toneOf = {
   terminee: 'green', termine: 'green', valide: 'green', en_cours: 'teal', a_venir: 'amber', en_attente: 'amber',
@@ -153,7 +153,7 @@ export const FormModal = ({ title, fields, initial = {}, mutation, onSubmit, onC
       >
         {fields.filter((f) => !f.showIf || f.showIf(values)).map(({ name, label, type = 'text', options, required }) => (
           <label key={name} className="label">
-            {label}{required && <span className="text-red-400"> *</span>}
+            {label}{required && <span className="text-red-700 dark:text-red-400"> *</span>}
             {type === 'select' ? (
               <select className="input mt-1" required={required} value={values[name]} onChange={(e) => set(name, e.target.value)}>
                 <option value="">— Choisir —</option>

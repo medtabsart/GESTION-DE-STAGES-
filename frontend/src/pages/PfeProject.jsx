@@ -200,7 +200,7 @@ const PfeProject = () => {
                     {phase.date_limite && <p className="text-xs text-slate-400">Date limite : {new Date(phase.date_limite).toLocaleDateString('fr-FR')}</p>}
                   </div>
                   <div className="flex items-center space-x-2">
-                    {phase.est_en_retard && <span className="text-xs text-red-400 font-medium">En retard</span>}
+                    {phase.est_en_retard && <span className="text-xs text-red-700 dark:text-red-400 font-medium">En retard</span>}
                     {owns ? (
                       <>
                         <button className="btn-link" onClick={() => open('phase', phase)}>Dates</button>

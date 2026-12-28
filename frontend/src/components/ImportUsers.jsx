@@ -79,7 +79,7 @@ const ImportUsers = () => {
         <Modal title={isAdmin() ? 'Importer des utilisateurs' : 'Importer des stagiaires'} onClose={close}>
           {created ? (
             <div className="space-y-4 text-sm">
-              <p role="status" className="rounded-xl bg-green-500/10 border border-green-500/40 text-green-300 px-4 py-2">{created.length} compte(s) créé(s).</p>
+              <p role="status" className="rounded-xl bg-green-500/10 border border-green-500/40 text-green-800 dark:text-green-300 px-4 py-2">{created.length} compte(s) créé(s).</p>
               <p>Téléchargez la liste maintenant : les mots de passe générés ne pourront plus être affichés.</p>
               <div className="flex flex-wrap justify-end gap-2">
                 <button type="button" className="btn btn-secondary" onClick={close}>Fermer</button>
@@ -100,7 +100,7 @@ const ImportUsers = () => {
                 Fichier Excel (.xlsx)
                 <input type="file" accept=".xlsx" className="input mt-1" onChange={(e) => read(e.target.files[0])} />
               </label>
-              {fileError && <p role="alert" className="text-red-400">{fileError}</p>}
+              {fileError && <p role="alert" className="text-red-700 dark:text-red-400">{fileError}</p>}
               <ErrorBox error={send.error} />
               {rows && <p><strong>{rows.length}</strong> ligne(s) lue(s) : {rows.slice(0, 3).map((r) => `${r.prenom} ${r.nom}`).join(', ')}{rows.length > 3 ? '…' : ''}</p>}
               <div className="flex justify-end gap-2">

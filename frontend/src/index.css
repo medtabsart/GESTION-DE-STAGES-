@@ -3,9 +3,69 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; color-scheme: dark; }
+  :root {
+    color-scheme: light;
+    --card-shadow: 0 4px 16px rgba(16, 39, 90, 0.08);
+    --glow: 26, 115, 232;
+    --primary-50: 238 245 255;
+    --primary-100: 219 233 255;
+    --primary-200: 185 213 255;
+    --primary-300: 134 184 255;
+    --primary-400: 29 124 240;
+    --primary-500: 26 115 232;
+    --primary-600: 20 96 208;
+    --primary-700: 15 79 174;
+    --primary-800: 12 63 138;
+    --primary-900: 10 50 112;
+    --slate-50: 248 250 252;
+    --slate-100: 241 245 249;
+    --slate-200: 226 232 240;
+    --slate-300: 203 213 225;
+    --slate-400: 148 163 184;
+    --slate-500: 100 116 139;
+    --slate-600: 71 85 105;
+    --slate-700: 51 65 85;
+    --slate-800: 30 41 59;
+    --slate-900: 15 23 42;
+    --surface: 255 255 255;
+    --ink: 16 39 90;
+    --charcoal: 15 42 92;
+    --accent: 8 145 178;
+    --accent-dark: 14 116 144;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --card-shadow: 0 0 0 1px rgba(43, 157, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
+    --glow: 43, 157, 255;
+    --primary-50: 15 34 72;
+    --primary-100: 19 43 94;
+    --primary-200: 28 63 134;
+    --primary-300: 63 127 224;
+    --primary-400: 77 178 255;
+    --primary-500: 43 157 255;
+    --primary-600: 22 103 224;
+    --primary-700: 124 196 255;
+    --primary-800: 191 224 255;
+    --primary-900: 227 242 255;
+    --slate-50: 5 11 26;
+    --slate-100: 16 30 61;
+    --slate-200: 28 48 88;
+    --slate-300: 45 70 119;
+    --slate-400: 107 131 171;
+    --slate-500: 142 164 200;
+    --slate-600: 169 188 219;
+    --slate-700: 196 211 236;
+    --slate-800: 220 231 248;
+    --slate-900: 238 244 255;
+    --surface: 10 21 48;
+    --ink: 234 243 255;
+    --charcoal: 2 6 17;
+    --accent: 34 211 238;
+    --accent-dark: 103 232 249;
+  }
+  html { scroll-behavior: smooth; }
   /* le remplissage automatique du navigateur ne doit pas éclaircir les champs */
-  input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #0a1530 inset; -webkit-text-fill-color: #eaf3ff; }
+  input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px rgb(var(--surface)) inset; -webkit-text-fill-color: rgb(var(--ink)); }
   body { @apply bg-slate-50 text-slate-800 antialiased; }
   h1, h2, h3 { @apply text-ink; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-primary-500; outline-style: solid; }
@@ -18,7 +78,7 @@
   .btn-accent { @apply bg-transparent text-accent-dark border-2 border-accent hover:bg-accent/10 hover:shadow-glow; }
   .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
   .btn-link { @apply inline-flex items-center gap-1.5 min-h-[2rem] px-2 rounded-md text-sm font-medium text-primary-700 hover:bg-primary-50; }
-  .btn-link-danger { @apply text-red-400 hover:bg-red-500/10; }
+  .btn-link-danger { @apply text-red-700 dark:text-red-400 hover:bg-red-500/10; }
 
   .label { @apply block text-sm font-medium text-slate-700; }
   .input { @apply w-full px-4 py-2 text-sm bg-surface text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-slate-100 disabled:text-slate-500; }
@@ -43,9 +103,9 @@
   /* fond de circuit : halo bleu et quadrillage discret */
   .circuit-bg {
     background-image:
-      radial-gradient(60rem 30rem at 80% 0%, rgba(22, 103, 224, 0.28), transparent 70%),
-      linear-gradient(rgba(77, 178, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(77, 178, 255, 0.05) 1px, transparent 1px);
+      radial-gradient(60rem 30rem at 80% 0%, rgba(var(--glow), 0.18), transparent 70%),
+      linear-gradient(rgba(var(--glow), 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--glow), 0.06) 1px, transparent 1px);
     background-size: 100% 100%, 40px 40px, 40px 40px;
   }
 }
