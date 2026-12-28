@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { pageIcons } from './pageIcons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Inbox, Github } from 'lucide-react'
 import { userAPI } from '../services/api'
@@ -65,15 +67,25 @@ export const GithubLink = ({ url }) =>
     </a>
   ) : null
 
-export const PageHeader = ({ title, subtitle, children }) => (
-  <div className="flex flex-wrap gap-3 justify-between items-end mb-6">
-    <div>
-      <h1 className="text-2xl font-bold">{title}</h1>
-      {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
+export const PageHeader = ({ title, subtitle, children }) => {
+  const Icon = pageIcons[useLocation().pathname]
+  return (
+    <div className="flex flex-wrap gap-3 justify-between items-end mb-6">
+      <div className="flex items-center gap-3">
+        {Icon && (
+          <span className="h-12 w-12 shrink-0 rounded-xl border border-primary-500/40 bg-primary-500/10 text-primary-500 flex items-center justify-center">
+            <Icon className="h-6 w-6" aria-hidden="true" />
+          </span>
+        )}
+        <div>
+          <h1 className="text-2xl font-bold">{title}</h1>
+          {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
+        </div>
+      </div>
+      {children && <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">{children}</div>}
     </div>
-    {children && <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">{children}</div>}
-  </div>
-)
+  )
+}
 
 export const EmptyState = ({ title, children }) => (
   <div className="flex flex-col items-center text-center gap-2 py-10 px-4">

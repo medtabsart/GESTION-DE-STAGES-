@@ -4,6 +4,7 @@ import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { label } from './ui'
 import Brand from './Brand'
+import { pageIcons } from './pageIcons'
 import ThemeToggle from './ThemeToggle'
 import Notifications from './Notifications'
 
@@ -24,6 +25,11 @@ const Layout = () => {
     { path: '/documents', label: 'Documents', show: true },
     { path: '/pfe', label: 'Projet PFE', show: true },
   ].filter((item) => item.show)
+
+  const icon = (path) => {
+    const Icon = pageIcons[path]
+    return <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+  }
 
   const linkClass = ({ isActive }) =>
     `font-medium whitespace-nowrap border-b-4 ${isActive ? 'border-primary-500 text-primary-700' : 'border-transparent text-ink hover:text-primary-700'}`
@@ -52,13 +58,14 @@ const Layout = () => {
 
         <nav aria-label="Navigation principale" className="hidden lg:flex justify-end gap-8 bg-surface border-b border-slate-200 px-12 h-16 items-stretch">
           {navItems.map((item) => (
-            <NavLink key={item.path} to={item.path} className={(s) => `${linkClass(s)} flex items-center pt-1 text-sm`}>{item.label}</NavLink>
+            <NavLink key={item.path} to={item.path} className={(s) => `${linkClass(s)} flex items-center gap-2 pt-1 text-sm`}><span className="hidden xl:block">{icon(item.path)}</span>{item.label}</NavLink>
           ))}
         </nav>
         {open && (
           <nav aria-label="Menu mobile" className="lg:hidden bg-surface border-b border-slate-200 shadow-card px-4 pb-3">
             {[...navItems, { path: '/profile', label: 'Mon profil' }].map((item) => (
-              <NavLink key={item.path} to={item.path} className={({ isActive }) => `block rounded-lg px-3 py-3 font-medium ${isActive ? 'bg-primary-50 text-primary-700' : 'text-ink'}`}>
+              <NavLink key={item.path} to={item.path} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-3 font-medium ${isActive ? 'bg-primary-50 text-primary-700' : 'text-ink'}`}>
+                {icon(item.path)}
                 {item.label}
               </NavLink>
             ))}
@@ -71,7 +78,7 @@ const Layout = () => {
       </main>
 
       <footer className="bg-charcoal text-white text-sm text-center px-4 py-5">
-        Gestion de Stages © {new Date().getFullYear()}
+        Gestion des Stages © {new Date().getFullYear()}
       </footer>
     </div>
   )

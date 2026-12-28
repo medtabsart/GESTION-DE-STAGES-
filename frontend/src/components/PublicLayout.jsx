@@ -40,7 +40,7 @@ const PublicLayout = ({ children }) => {
 
       <footer className="bg-charcoal text-white text-sm">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-x-10 gap-y-3 items-center justify-center md:justify-between">
-          <span className="font-semibold">Gestion de Stages</span>
+          <span className="font-semibold">Gestion des Stages · de l'affectation à la soutenance</span>
           <nav aria-label="Liens de pied de page" className="flex flex-wrap justify-center gap-x-8 gap-y-2">
             <a href="/#stagiaire" className="hover:underline">Stagiaires</a>
             <a href="/#encadrant" className="hover:underline">Encadrants</a>
