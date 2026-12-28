@@ -32,7 +32,7 @@ const Layout = () => {
       <header className="relative">
         <Brand />
         <div className="bg-charcoal h-[4.5rem] flex items-center justify-end gap-2 sm:gap-4 px-4 lg:px-12">
-          <Link to="/profile" title="Mon profil" className="flex items-center gap-2 bg-white text-ink rounded-full px-4 py-2 text-sm font-semibold hover:bg-primary-50">
+          <Link to="/profile" title="Mon profil" className="flex items-center gap-2 bg-surface text-ink rounded-full px-4 py-2 text-sm font-semibold hover:bg-primary-50">
             <UserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:block max-w-[14rem] truncate">{user?.prenom} {user?.nom}</span>
             <span className="hidden md:block font-normal text-slate-500">· {label(user?.role)}</span>
@@ -48,13 +48,13 @@ const Layout = () => {
           </button>
         </div>
 
-        <nav aria-label="Navigation principale" className="hidden lg:flex justify-end gap-8 bg-white border-b border-slate-200 px-12 h-16 items-stretch">
+        <nav aria-label="Navigation principale" className="hidden lg:flex justify-end gap-8 bg-surface border-b border-slate-200 px-12 h-16 items-stretch">
           {navItems.map((item) => (
             <NavLink key={item.path} to={item.path} className={(s) => `${linkClass(s)} flex items-center pt-1 text-sm`}>{item.label}</NavLink>
           ))}
         </nav>
         {open && (
-          <nav aria-label="Menu mobile" className="lg:hidden bg-white border-b border-slate-200 shadow-card px-4 pb-3">
+          <nav aria-label="Menu mobile" className="lg:hidden bg-surface border-b border-slate-200 shadow-card px-4 pb-3">
             {[...navItems, { path: '/profile', label: 'Mon profil' }].map((item) => (
               <NavLink key={item.path} to={item.path} className={({ isActive }) => `block rounded-lg px-3 py-3 font-medium ${isActive ? 'bg-primary-50 text-primary-700' : 'text-ink'}`}>
                 {item.label}

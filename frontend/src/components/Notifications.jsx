@@ -73,7 +73,7 @@ const Notifications = () => {
       </button>
 
       {open && (
-        <div className="fixed sm:absolute inset-x-2 sm:inset-x-auto top-[4.5rem] sm:top-full sm:right-0 sm:mt-2 sm:w-80 z-40 bg-white text-slate-800 rounded-xl border border-slate-200 shadow-xl">
+        <div className="fixed sm:absolute inset-x-2 sm:inset-x-auto top-[4.5rem] sm:top-full sm:right-0 sm:mt-2 sm:w-80 z-40 bg-surface text-slate-800 rounded-xl border border-slate-200 shadow-xl">
           <div className="flex justify-between items-center px-4 py-2 border-b">
             <span className="font-semibold text-ink">Notifications</span>
             {unread.length > 0 && <button type="button" className="btn-link" onClick={async () => { await notificationAPI.markAllAsRead(); refresh() }}>Tout lire</button>}

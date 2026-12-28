@@ -33,7 +33,7 @@ export const useUsers = (role, enabled = true) => {
 }
 
 export const ErrorBox = ({ error }) =>
-  error ? <div role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-2 mb-3 text-sm">{errorText(error)}</div> : null
+  error ? <div role="alert" className="bg-red-500/10 border border-red-500/40 text-red-300 rounded-xl px-4 py-2 mb-3 text-sm">{errorText(error)}</div> : null
 
 export const LABELS = {
   admin: 'Administrateur', encadrant: 'Encadrant', stagiaire: 'Stagiaire',
@@ -45,8 +45,8 @@ export const LABELS = {
 export const label = (value) => LABELS[value] || value?.replaceAll('_', ' ') || '—'
 
 const tones = {
-  green: 'bg-green-100 text-green-800', teal: 'bg-primary-100 text-primary-800', amber: 'bg-amber-100 text-amber-800',
-  red: 'bg-red-100 text-red-800', gray: 'bg-slate-100 text-slate-700',
+  green: 'bg-green-500/10 text-green-300', teal: 'bg-primary-100 text-primary-800', amber: 'bg-amber-500/15 text-amber-300',
+  red: 'bg-red-500/10 text-red-300', gray: 'bg-slate-100 text-slate-700',
 }
 const toneOf = {
   terminee: 'green', termine: 'green', valide: 'green', en_cours: 'teal', a_venir: 'amber', en_attente: 'amber',
@@ -109,8 +109,8 @@ export const Modal = ({ title, onClose, children }) => {
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4">
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="bg-white rounded-xl border-b-4 border-primary-500 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+    <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="bg-surface rounded-xl border-b-4 border-primary-500 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
         <div className="flex justify-between items-center gap-4 mb-4">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Fermer" className="btn-link"><X className="h-5 w-5" /></button>
@@ -153,7 +153,7 @@ export const FormModal = ({ title, fields, initial = {}, mutation, onSubmit, onC
       >
         {fields.filter((f) => !f.showIf || f.showIf(values)).map(({ name, label, type = 'text', options, required }) => (
           <label key={name} className="label">
-            {label}{required && <span className="text-red-700"> *</span>}
+            {label}{required && <span className="text-red-400"> *</span>}
             {type === 'select' ? (
               <select className="input mt-1" required={required} value={values[name]} onChange={(e) => set(name, e.target.value)}>
                 <option value="">— Choisir —</option>

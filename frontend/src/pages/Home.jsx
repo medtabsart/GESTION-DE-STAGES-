@@ -23,7 +23,7 @@ const Home = () => {
     <PublicLayout>
       <div className="hidden lg:flex fixed right-2 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
         {shortcuts.map((s) => (
-          <Link key={s.to} to={s.to} title={s.text} aria-label={s.text} className="h-14 w-14 rounded-full bg-accent text-white shadow-lg flex items-center justify-center hover:bg-accent-dark">
+          <Link key={s.to} to={s.to} title={s.text} aria-label={s.text} className="h-14 w-14 rounded-full bg-primary-600 text-white shadow-glow flex items-center justify-center hover:brightness-110">
             <s.icon className="h-7 w-7" />
           </Link>
         ))}
@@ -36,7 +36,7 @@ const Home = () => {
             <h1 className="!text-primary-500 text-4xl lg:text-5xl font-bold leading-tight">Bienvenue sur Gestion de Stages,</h1>
             <p className="mt-6 text-lg text-ink">Vous êtes sur la bonne voie pour réussir votre stage et votre projet de fin d'études !</p>
             <p className="mt-4 text-lg text-ink">Stagiaires, encadrants et administration travaillent au même endroit.</p>
-            <a href="#decouvrir" className="mt-8 inline-flex items-center gap-3 bg-white text-accent-dark font-semibold rounded-full shadow-lg border border-slate-100 px-7 py-4 hover:bg-orange-50">
+            <a href="#decouvrir" className="mt-8 inline-flex items-center gap-3 bg-surface/80 text-accent-dark font-semibold rounded-full shadow-glow border border-primary-500/50 px-7 py-4 hover:bg-primary-50">
               <PlayCircle className="h-6 w-6" aria-hidden="true" />
               Découvrir la plateforme
             </a>
@@ -47,7 +47,7 @@ const Home = () => {
       {!user && <Notice />}
 
       <section id="decouvrir" className="max-w-6xl mx-auto px-4 py-16 scroll-mt-4">
-        <h2 className="text-3xl font-bold text-center !text-primary-600">Un espace pour chaque profil</h2>
+        <h2 className="text-3xl font-bold text-center !text-primary-400">Un espace pour chaque profil</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {spaces.map((s) => (
             <article key={s.id} id={s.id} className="card border-b-4 border-b-primary-500 flex flex-col scroll-mt-4">

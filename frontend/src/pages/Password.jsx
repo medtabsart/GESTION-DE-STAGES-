@@ -8,7 +8,7 @@ import PublicLayout from '../components/PublicLayout'
 const Card = ({ title, children }) => (
   <PublicLayout>
     <div className="px-4 py-12">
-      <div className="max-w-sm mx-auto bg-white rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6 space-y-4">
+      <div className="max-w-sm mx-auto bg-surface rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6 space-y-4">
         <h1 className="text-lg font-medium text-center border-b border-slate-200 pb-4">{title}</h1>
         {children}
         <p className="text-center text-sm">
@@ -27,7 +27,7 @@ export const ForgotPassword = () => {
     <Card title="Mot de passe oublié">
       <ErrorBox error={send.error} />
       {send.isSuccess ? (
-        <p className="text-green-700 text-center">{send.data.data.message}</p>
+        <p className="text-green-300 text-center">{send.data.data.message}</p>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
           <label className="label">Email<input className="input mt-1" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -50,7 +50,7 @@ export const ResetPassword = () => {
     <Card title="Nouveau mot de passe">
       <ErrorBox error={reset.error} />
       {reset.isSuccess ? (
-        <p className="text-green-700 text-center">{reset.data.data.message}</p>
+        <p className="text-green-300 text-center">{reset.data.data.message}</p>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); reset.mutate() }}>
           <label className="label">Nouveau mot de passe (8 caractères min.)<input className="input mt-1" type="password" required minLength="8" value={password} onChange={(e) => setPassword(e.target.value)} /></label>

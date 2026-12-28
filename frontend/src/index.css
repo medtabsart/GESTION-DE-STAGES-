@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; color-scheme: dark; }
+  /* le remplissage automatique du navigateur ne doit pas éclaircir les champs */
+  input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #0a1530 inset; -webkit-text-fill-color: #eaf3ff; }
   body { @apply bg-slate-50 text-slate-800 antialiased; }
   h1, h2, h3 { @apply text-ink; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-primary-500; outline-style: solid; }
@@ -11,18 +13,18 @@
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 min-h-[2.5rem] px-5 py-2 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-primary { @apply bg-primary-600 text-white hover:bg-primary-700; }
-  .btn-secondary { @apply bg-white text-ink border border-slate-300 hover:bg-slate-100; }
-  .btn-accent { @apply bg-white text-accent-dark border-2 border-accent hover:bg-orange-50; }
+  .btn-primary { @apply bg-primary-600 text-white hover:shadow-glow hover:brightness-110; }
+  .btn-secondary { @apply bg-surface text-ink border border-slate-300 hover:border-primary-500 hover:bg-slate-100; }
+  .btn-accent { @apply bg-transparent text-accent-dark border-2 border-accent hover:bg-accent/10 hover:shadow-glow; }
   .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
   .btn-link { @apply inline-flex items-center gap-1.5 min-h-[2rem] px-2 rounded-md text-sm font-medium text-primary-700 hover:bg-primary-50; }
-  .btn-link-danger { @apply text-red-700 hover:bg-red-50; }
+  .btn-link-danger { @apply text-red-400 hover:bg-red-500/10; }
 
   .label { @apply block text-sm font-medium text-slate-700; }
-  .input { @apply w-full px-4 py-2 text-sm bg-white border border-slate-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-slate-100 disabled:text-slate-500; }
+  .input { @apply w-full px-4 py-2 text-sm bg-surface text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-slate-100 disabled:text-slate-500; }
   textarea.input { @apply rounded-2xl; }
 
-  .card { @apply bg-white rounded-xl border border-slate-200 shadow-card p-5; }
+  .card { @apply bg-surface rounded-xl border border-slate-200 shadow-card p-5; }
 
   /* Sous 768px, chaque ligne de tableau devient une fiche : aucune colonne cachée */
   .table { @apply w-full text-sm text-left; }
@@ -36,3 +38,19 @@
     .table td::before { content: attr(data-label); @apply text-left text-xs font-semibold uppercase text-slate-500 shrink-0; }
   }
 }
+
+@layer components {
+  /* fond de circuit : halo bleu et quadrillage discret */
+  .circuit-bg {
+    background-image:
+      radial-gradient(60rem 30rem at 80% 0%, rgba(22, 103, 224, 0.28), transparent 70%),
+      linear-gradient(rgba(77, 178, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77, 178, 255, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace-flow { stroke-dasharray: 6 90; animation: trace-flow 4s linear infinite; }
+}
+@keyframes trace-flow { to { stroke-dashoffset: -192; } }

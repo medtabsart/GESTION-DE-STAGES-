@@ -14,11 +14,11 @@ const PublicLayout = ({ children }) => {
   const target = user ? '/dashboard' : '/login'
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col circuit-bg">
       <header className="relative">
         <Brand />
         <div className="bg-charcoal h-[4.5rem] flex items-center justify-end px-4 lg:px-12">
-          <Link to={target} className="flex items-center gap-3 bg-white text-ink text-sm font-semibold rounded-full px-5 py-3 hover:bg-primary-50">
+          <Link to={target} className="flex items-center gap-3 bg-surface text-ink text-sm font-semibold rounded-full px-5 py-3 hover:bg-primary-50">
             <UserRound className="h-5 w-5" aria-hidden="true" />
             {user ? 'Mon espace' : 'Me connecter'}
           </Link>
@@ -54,7 +54,7 @@ const PublicLayout = ({ children }) => {
 
 export const Notice = () => (
   <div className="max-w-5xl mx-auto px-4">
-    <div className="rounded-lg border border-cyan-200 bg-cyan-100/70 text-cyan-950 p-4">
+    <div className="rounded-lg border border-accent/40 bg-accent/10 text-slate-800 p-4">
       <p className="font-semibold">Première connexion ?</p>
       <p className="text-sm mt-1">Votre compte est créé par l'administration. Utilisez l'e-mail et le mot de passe qu'elle vous a communiqués.</p>
     </div>

@@ -38,19 +38,19 @@ const Login = () => {
       <Notice />
       <div className="relative overflow-hidden px-4 py-12">
         <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-1/3 max-w-md rounded-full bg-primary-100/60 blur-3xl" />
-        <div className="relative max-w-sm mx-auto bg-white rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6">
+        <div className="relative max-w-sm mx-auto bg-surface rounded-lg shadow-xl border-b-8 border-primary-500 px-7 py-6">
           <h1 className="text-center text-lg font-medium border-b border-slate-200 pb-5">Se connecter</h1>
-          {params.get('mdp') === 'ok' && <p role="status" className="mt-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-2">Mot de passe modifié. Reconnectez-vous.</p>}
-          {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm px-4 py-2">{error}</p>}
+          {params.get('mdp') === 'ok' && <p role="status" className="mt-4 rounded-xl bg-green-500/10 border border-green-500/40 text-green-300 text-sm px-4 py-2">Mot de passe modifié. Reconnectez-vous.</p>}
+          {error && <p role="alert" className="mt-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-300 text-sm px-4 py-2">{error}</p>}
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <label className="label">
               Email
-              <input id="email" name="email" type="email" autoComplete="email" required className="input !border-ink mt-1 !py-2.5" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input id="email" name="email" type="email" autoComplete="email" required className="input !border-slate-300 mt-1 !py-2.5" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
             <div>
               <label htmlFor="password" className="label">Mot de passe</label>
               <div className="relative mt-1">
-                <input id="password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required className="input !border-ink !py-2.5 !pr-12" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <input id="password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required className="input !border-slate-300 !py-2.5 !pr-12" value={password} onChange={(e) => setPassword(e.target.value)} />
                 <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
                   {visible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>

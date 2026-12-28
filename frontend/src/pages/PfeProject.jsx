@@ -168,7 +168,7 @@ const PfeProject = () => {
                 <div key={name}>
                   <p className="text-sm text-slate-500">{label}</p>
                   {name === 'lien_repo' && project[name] ? (
-                    <a href={project[name]} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline break-all">{project[name]}</a>
+                    <a href={project[name]} target="_blank" rel="noopener noreferrer" className="text-primary-400 hover:underline break-all">{project[name]}</a>
                   ) : (
                     <p className="text-slate-900 whitespace-pre-wrap">{project[name] || '-'}</p>
                   )}
@@ -191,7 +191,7 @@ const PfeProject = () => {
             <div className="space-y-3">
               {project.phases?.map((phase, index) => (
                 <div key={phase.id} className="flex flex-wrap gap-3 items-center justify-between p-3 bg-slate-50 rounded-xl">
-                  <span aria-hidden="true" className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ${phase.statut === 'terminee' ? 'bg-primary-600 text-white' : phase.statut === 'en_cours' ? 'border-2 border-primary-500 text-primary-700 bg-white' : 'bg-slate-200 text-slate-600'}`}>
+                  <span aria-hidden="true" className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ${phase.statut === 'terminee' ? 'bg-primary-600 text-white' : phase.statut === 'en_cours' ? 'border-2 border-primary-500 text-primary-700 bg-surface' : 'bg-slate-200 text-slate-600'}`}>
                     {index + 1}
                   </span>
                   <div className="flex-1 min-w-[12rem]">
@@ -200,7 +200,7 @@ const PfeProject = () => {
                     {phase.date_limite && <p className="text-xs text-slate-400">Date limite : {new Date(phase.date_limite).toLocaleDateString('fr-FR')}</p>}
                   </div>
                   <div className="flex items-center space-x-2">
-                    {phase.est_en_retard && <span className="text-xs text-red-600 font-medium">En retard</span>}
+                    {phase.est_en_retard && <span className="text-xs text-red-400 font-medium">En retard</span>}
                     {owns ? (
                       <>
                         <button className="btn-link" onClick={() => open('phase', phase)}>Dates</button>
@@ -231,7 +231,7 @@ const PfeProject = () => {
                   <div>
                     <p className="font-medium text-slate-900">{l.titre}</p>
                     <p className="text-sm text-slate-500">{l.categorie} · version {l.version}</p>
-                    {l.url && <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-600 hover:underline break-all">{l.url}</a>}
+                    {l.url && <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-400 hover:underline break-all">{l.url}</a>}
                     {l.reviews?.[0]?.commentaire && <p className="text-sm text-slate-600 italic">{l.reviews[0].commentaire}</p>}
                   </div>
                   <div className="flex items-center space-x-3 text-sm">
