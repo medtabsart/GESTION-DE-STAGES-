@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import MyInterns from './pages/MyInterns'
+import StagiaireProfile from './pages/StagiaireProfile'
 import Login from './pages/Login'
 import { ForgotPassword, ResetPassword } from './pages/Password'
 import Dashboard from './pages/Dashboard'
@@ -40,6 +41,7 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/users" element={<Users />} />
               <Route path="/my-interns" element={<MyInterns />} />
+              <Route path="/stagiaires/:id" element={<StagiaireProfile />} />
               <Route path="/stages" element={<Stages />} />
               <Route path="/assignments" element={<Assignments />} />
               <Route path="/messages" element={<Messages />} />

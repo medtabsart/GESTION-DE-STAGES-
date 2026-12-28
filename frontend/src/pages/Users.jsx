@@ -4,7 +4,7 @@ import { userAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import ImportUsers from '../components/ImportUsers'
 import { Plus, Edit, Trash2 } from 'lucide-react'
-import { FormModal, ErrorBox, useSave, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink } from '../components/ui'
+import { FormModal, ErrorBox, useSave, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink, StagiaireLink } from '../components/ui'
 
 const Users = () => {
   const { isAdmin } = useAuth()
@@ -126,7 +126,9 @@ const Users = () => {
                 <tr key={user.id}>
                   <td data-label="Nom">
                     <span>
-                      <span className="block font-medium text-ink">{user.prenom} {user.nom}</span>
+                      <span className="block font-medium text-ink">
+                        {user.role === 'stagiaire' ? <StagiaireLink id={user.id} name={user.nom_complet} /> : user.nom_complet}
+                      </span>
                       <span className="block text-slate-500 break-all">{user.email}</span>
                       <GithubLink url={user.github_url} />
                     </span>

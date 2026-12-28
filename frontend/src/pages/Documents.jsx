@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { documentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { Upload, Download, Trash2 } from 'lucide-react'
-import { FormModal, ErrorBox, useSave, toFormData, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, label } from '../components/ui'
+import { FormModal, ErrorBox, useSave, toFormData, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, label, StagiaireLink } from '../components/ui'
 
 const Documents = () => {
   const { isStagiaire, isAdmin } = useAuth()
@@ -109,7 +109,7 @@ const Documents = () => {
                     </span>
                   </td>
                   <td data-label="Type"><Badge tone="teal">{label(doc.type)}</Badge></td>
-                  <td data-label="Stagiaire">{doc.stagiaire?.prenom} {doc.stagiaire?.nom}</td>
+                  <td data-label="Stagiaire"><StagiaireLink id={doc.stagiaire_id} name={doc.stagiaire?.nom_complet} /></td>
                   <td data-label="Taille">{doc.taille_formatee}</td>
                   <td data-label="Date">{new Date(doc.created_at).toLocaleDateString('fr-FR')}</td>
                   <td data-label="Actions">

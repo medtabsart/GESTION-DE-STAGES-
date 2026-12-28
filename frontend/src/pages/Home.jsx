@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, Briefcase, FileText, GraduationCap, MessageCircle, PlayCircle, UserRound } from 'lucide-react'
-import PublicLayout, { Notice } from '../components/PublicLayout'
+import { BookOpen, Briefcase, FileText, GraduationCap } from 'lucide-react'
+import PublicLayout from '../components/PublicLayout'
 import { useAuth } from '../contexts/AuthContext'
 import HeroArt from '../components/HeroArt'
 
@@ -10,26 +10,12 @@ const spaces = [
   { id: 'administration', icon: FileText, title: 'Administration', points: ['Gérer les utilisateurs', 'Organiser les stages', 'Affecter les encadrants', 'Voir les indicateurs'] },
 ]
 
-const shortcuts = [
-  { to: '/dashboard', icon: UserRound, text: 'Mon espace' },
-  { to: '/pfe', icon: GraduationCap, text: 'Projet PFE' },
-  { to: '/messages', icon: MessageCircle, text: 'Messagerie' },
-]
-
 const Home = () => {
   const { user } = useAuth()
 
   return (
     <PublicLayout>
-      <div className="hidden lg:flex fixed right-2 top-1/2 -translate-y-1/2 z-30 flex-col gap-3">
-        {shortcuts.map((s) => (
-          <Link key={s.to} to={s.to} title={s.text} aria-label={s.text} className="h-14 w-14 rounded-full bg-primary-600 text-white shadow-glow flex items-center justify-center hover:brightness-110">
-            <s.icon className="h-7 w-7" />
-          </Link>
-        ))}
-      </div>
-
-      <section className="max-w-6xl mx-auto px-4 py-10 md:py-16 lg:pr-20 xl:pr-4 overflow-hidden grid grid-cols-1 gap-12 md:grid-cols-2 md:items-center">
+      <section className="max-w-6xl mx-auto px-4 py-10 md:py-16 overflow-hidden grid grid-cols-1 gap-12 md:grid-cols-2 md:items-center">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-primary-500/40 px-4 py-1.5 text-sm font-medium text-primary-700">
             <Briefcase className="h-4 w-4" aria-hidden="true" />
@@ -41,16 +27,10 @@ const Home = () => {
           <p className="mt-6 text-lg text-slate-700">Stagiaires, encadrants et administration suivent le parcours, les projets PFE et les rapports au même endroit.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to={user ? '/dashboard' : '/login'} className="btn btn-primary !min-h-[3.25rem] !px-7 !text-base">Accéder à mon espace de stage</Link>
-            <a href="#decouvrir" className="btn btn-secondary !min-h-[3.25rem] !px-7 !text-base">
-              <PlayCircle className="h-5 w-5" aria-hidden="true" />
-              Découvrir
-            </a>
           </div>
         </div>
         <HeroArt />
       </section>
-
-      {!user && <Notice />}
 
       <section id="decouvrir" className="max-w-6xl mx-auto px-4 py-16 scroll-mt-4">
         <h2 className="text-3xl font-bold text-center !text-primary-400">Un espace de stage pour chaque profil</h2>

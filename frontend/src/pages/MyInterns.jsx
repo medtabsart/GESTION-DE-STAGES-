@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { assignmentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import ImportUsers from '../components/ImportUsers'
-import { PageHeader, EmptyState, Loading, ErrorBox, GithubLink } from '../components/ui'
+import { PageHeader, EmptyState, Loading, ErrorBox, GithubLink, StagiaireLink } from '../components/ui'
 
 const MyInterns = () => {
   const { isEncadrant } = useAuth()
@@ -26,12 +26,12 @@ const MyInterns = () => {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {data?.map((i) => (
-            <div key={i.id} className="card">
-              <h2 className="font-semibold">{i.nom_complet}</h2>
+            <div key={i.id} className="card relative hover:border-primary-500">
+              <h2 className="mb-2"><StagiaireLink id={i.id} name={i.nom_complet} className="after:absolute after:inset-0" /></h2>
               <p className="text-sm text-slate-600 break-all">{i.email}</p>
               <p className="text-sm text-slate-600">{[i.filiere, i.etablissement].filter(Boolean).join(' · ')}</p>
               <p className="text-sm mt-2">PFE : {i.pfe_project?.titre || 'pas encore créé'}</p>
-              <GithubLink url={i.github_url} />
+              <span className="relative z-10"><GithubLink url={i.github_url} /></span>
             </div>
           ))}
         </div>

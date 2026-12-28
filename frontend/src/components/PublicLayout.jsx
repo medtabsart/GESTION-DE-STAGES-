@@ -4,12 +4,6 @@ import { useAuth } from '../contexts/AuthContext'
 import Brand from './Brand'
 import ThemeToggle from './ThemeToggle'
 
-const links = [
-  { to: '/#stagiaire', title: 'Stagiaire', sub: 'suivre mon stage' },
-  { to: '/#encadrant', title: 'Encadrant', sub: 'accompagner' },
-  { to: '/#administration', title: 'Administration', sub: 'organiser' },
-]
-
 const PublicLayout = ({ children }) => {
   const { user } = useAuth()
   const target = user ? '/dashboard' : '/login'
@@ -25,22 +19,13 @@ const PublicLayout = ({ children }) => {
             {user ? 'Mon espace' : 'Me connecter'}
           </Link>
         </div>
-        <nav aria-label="Navigation principale" className="hidden md:flex justify-end items-center gap-10 px-4 lg:px-12 h-24">
-          {links.map((l) => (
-            <a key={l.to} href={l.to} className="text-center text-ink leading-6 hover:text-primary-700">
-              <span className="block font-semibold">{l.title}</span>
-              <span className="block">{l.sub}</span>
-            </a>
-          ))}
-          <Link to={target} className="btn btn-accent !min-h-[3.5rem] !px-7 !text-base">Accéder à mon espace</Link>
-        </nav>
       </header>
 
       <main className="flex-1">{children}</main>
 
       <footer className="bg-charcoal text-white text-sm">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-x-10 gap-y-3 items-center justify-center md:justify-between">
-          <span className="font-semibold">Gestion des Stages · de l'affectation à la soutenance</span>
+          <span className="font-semibold">Gestion de Stages · de l'affectation à la soutenance</span>
           <nav aria-label="Liens de pied de page" className="flex flex-wrap justify-center gap-x-8 gap-y-2">
             <a href="/#stagiaire" className="hover:underline">Stagiaires</a>
             <a href="/#encadrant" className="hover:underline">Encadrants</a>

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { assignmentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { FormModal, ErrorBox, useSave, useUsers, toDate, PageHeader, Badge, EmptyState, Loading, ConfirmDialog } from '../components/ui'
+import { FormModal, ErrorBox, useSave, useUsers, toDate, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, StagiaireLink } from '../components/ui'
 
 const Assignments = () => {
   const { isAdmin } = useAuth()
@@ -74,7 +74,7 @@ const Assignments = () => {
             <tbody>
               {rows.map((a) => (
                 <tr key={a.id}>
-                  <td data-label="Stagiaire">{a.stagiaire?.nom_complet}</td>
+                  <td data-label="Stagiaire"><StagiaireLink id={a.stagiaire_id} name={a.stagiaire?.nom_complet} /></td>
                   <td data-label="Encadrant">{a.encadrant?.nom_complet}</td>
                   <td data-label="Début">{date(a.date_debut)}</td>
                   <td data-label="Fin">{date(a.date_fin)}</td>

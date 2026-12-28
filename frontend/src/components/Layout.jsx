@@ -78,7 +78,7 @@ const Layout = () => {
       </main>
 
       <footer className="bg-charcoal text-white text-sm text-center px-4 py-5">
-        Gestion des Stages © {new Date().getFullYear()}
+        Gestion de Stages © {new Date().getFullYear()}
       </footer>
     </div>
   )

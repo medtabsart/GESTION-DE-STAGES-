@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { pfeAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { FormModal, ErrorBox, useSave, useUsers, toDate, toFormData, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink } from '../components/ui'
+import { FormModal, ErrorBox, useSave, useUsers, toDate, toFormData, PageHeader, Badge, EmptyState, Loading, ConfirmDialog, GithubLink, StagiaireLink } from '../components/ui'
 
 const infos = [
   ['contexte', 'Contexte'],
@@ -160,7 +160,7 @@ const PfeProject = () => {
           <div className="card">
             <h2 className="text-xl font-semibold">{project.titre}</h2>
             <div className="flex flex-wrap items-center gap-3 mb-4 text-sm text-slate-600">
-              <span>{project.stagiaire?.nom_complet}</span>
+              <StagiaireLink id={project.stagiaire_id} name={project.stagiaire?.nom_complet} />
               <GithubLink url={project.stagiaire?.github_url} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

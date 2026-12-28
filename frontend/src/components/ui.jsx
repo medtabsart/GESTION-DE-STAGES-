@@ -1,8 +1,9 @@
+import { useAuth } from '../contexts/AuthContext'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, Link } from 'react-router-dom'
 import { pageIcons } from './pageIcons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { X, Inbox, Github } from 'lucide-react'
+import { X, Inbox, Github, UserRound } from 'lucide-react'
 import { userAPI } from '../services/api'
 
 export const errorText = (error) => {
@@ -59,6 +60,18 @@ export const Badge = ({ value, tone, children }) => (
     {children ?? label(value)}
   </span>
 )
+
+// Nom d'un stagiaire sous forme de bouton vers son profil (admin et encadrant)
+export const StagiaireLink = ({ id, name, className = '' }) => {
+  const { isAdmin, isEncadrant } = useAuth()
+  if (!name) return '—'
+  if (!id || !(isAdmin() || isEncadrant())) return name
+  return (
+    <Link to={`/stagiaires/${id}`} title={`Voir le profil de ${name}`} className={`inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-500/10 px-3 py-1 text-sm font-semibold text-primary-700 hover:bg-primary-500/20 ${className}`}>
+      <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />{name}
+    </Link>
+  )
+}
 
 export const GithubLink = ({ url }) =>
   url ? (
