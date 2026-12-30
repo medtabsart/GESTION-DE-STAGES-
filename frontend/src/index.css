@@ -5,6 +5,7 @@
 @layer base {
   :root {
     color-scheme: light;
+    --fond-voile: 0.88;
     --card-shadow: 0 4px 16px rgba(16, 39, 90, 0.08);
     --glow: 26, 115, 232;
     --primary-50: 238 245 255;
@@ -35,6 +36,7 @@
   }
   :root.dark {
     color-scheme: dark;
+    --fond-voile: 0.72;
     --card-shadow: 0 0 0 1px rgba(43, 157, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
     --glow: 43, 157, 255;
     --primary-50: 15 34 72;
@@ -68,6 +70,18 @@
   input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px rgb(var(--surface)) inset; -webkit-text-fill-color: rgb(var(--ink)); }
   body { @apply bg-slate-50 text-slate-800 antialiased; }
   h1, h2, h3 { @apply text-ink; }
+
+  /* image de fond de toute l'application, sous un voile aux couleurs du thème pour garder le texte lisible */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(var(--slate-50) / var(--fond-voile)), rgb(var(--slate-50) / var(--fond-voile))),
+      url('./assets/fond-reseau.jpg') center / cover no-repeat;
+  }
   :focus-visible { @apply outline-2 outline-offset-2 outline-primary-500; outline-style: solid; }
 }
 
